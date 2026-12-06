@@ -1,0 +1,193 @@
+﻿using System.Reflection;
+using System.Text.RegularExpressions;
+using Kosher.Zmanim;
+using Kosher.Zmanim.HebrewCalendar;
+using Kosher.Zmanim.Util;
+using ZmanimTray.Models;
+
+namespace ZmanimTray.Services;
+
+public sealed record ZmanDef(string Id, string EnglishName, MethodInfo Method, string? Caution)
+{
+    public string HebrewName { get; } = HebrewZmanNames.Translate(EnglishName);
+    public string Name => Loc.IsHebrew ? HebrewName : EnglishName;
+}
+
+public sealed record ZmanResult(ZmanDef Def, DateTimeOffset? Time);
+
+/// <summary>
+/// Every zman the ComprehensiveZmanimCalendar class offers: each public, parameterless
+/// method that returns a time, including the ones it inherits.
+/// </summary>
+public static partial class ZmanCatalog
+{
+    static readonly Dictionary<string, string> NameOverrides = new()
+    {
+        ["GetSeaLevelSunrise"] = "Sunrise (Sea Level)",
+        ["GetSeaLevelSunset"] = "Sunset (Sea Level)",
+        ["GetSunrise"] = "Sunrise (Elevation)",
+        ["GetSunset"] = "Sunset (Elevation)",
+        ["GetSunTransit"] = "Chatzos Hayom Astronomical",
+        ["GetChatzosHayom"] = "Chatzos Hayom",
+        ["GetChatzosHayomAsHalfDay"] = "Chatzos Hayom (Half Day)",
+        ["GetFixedLocalChatzosHayom"] = "Chatzos Hayom (Fixed Local)",
+        ["GetChatzosHalayla"] = "Chatzos Halayla",
+        ["GetSolarMidnight"] = "Chatzos Halayla Astronomical",
+        ["GetCandleLighting"] = "Candle Lighting",
+        ["GetZmanMolad"] = "Molad",
+        ["GetMinchaGedolaGRAGreaterThan30"] = "Mincha Gedola GR\"A (At Least 30 Min)",
+        ["GetTzaisAteretTorah"] = "Tzais Ateret Torah",
+    };
+
+    static readonly HashSet<string> Excluded = ["GetHashCode", "GetType"];
+
+    public static IReadOnlyList<ZmanDef> All { get; } = Build();
+
+    public static IReadOnlyDictionary<string, ZmanDef> ById { get; } = All.ToDictionary(z => z.Id);
+
+    static List<ZmanDef> Build() =>
+        typeof(ComprehensiveZmanimCalendar)
+            .GetMethods(BindingFlags.Public | BindingFlags.Instance)
+            .Where(m => m.Name.StartsWith("Get", StringComparison.Ordinal)
+                        && m.GetParameters().Length == 0
+                        && m.ReturnType == typeof(DateTimeOffset?)
+                        && !Excluded.Contains(m.Name))
+            .GroupBy(m => m.Name)
+            .Select(g => g.First())
+            .Select(m => new ZmanDef(m.Name, PrettyName(m.Name),
+                m, m.GetCustomAttribute<ObsoleteAttribute>()?.Message))
+            .ToList();
+
+    // Splits "SofZmanShmaMGA72Minutes" into Sof|Zman|Shma|MGA|72|Minutes.
+    [GeneratedRegex(@"(?<=[a-z])(?=[A-Z0-9])|(?<=[A-Z])(?=[0-9])|(?<=[0-9])(?=[A-Za-z])|(?<=[A-Z])(?=[A-Z][a-z])")]
+    private static partial Regex WordBoundary();
+
+    [GeneratedRegex(@"(\d+) Point (\d+)")]
+    private static partial Regex PointNumber();
+
+    public static string PrettyName(string methodName)
+    {
+        if (NameOverrides.TryGetValue(methodName, out var n)) return n;
+        var s = methodName.StartsWith("Get") ? methodName[3..] : methodName;
+        s = string.Join(' ', WordBoundary().Split(s));
+        s = PointNumber().Replace(s, "$1.$2");
+        s = s.Replace(" Degrees", "°") // degree sign, escaped so file encoding can't garble it
+             .Replace("MGA", "MG\"A")
+             .Replace("GRA", "GR\"A")
+             .Replace(" To ", " to ")
+             .Replace(" Before ", " before ")
+             .Replace(" Between ", " between ");
+        return s;
+    }
+}
+
+public static class ZmanimService
+{
+    public static AstronomicalCalculator CreateCalculator(string name) => name switch
+    {
+        "SPA" => new SPACalculator(),
+        "Meeus" => new MeeusCalculator(),
+        _ => new NOAACalculator(),
+    };
+
+    public static DateOnly Today(LocationInfo loc) =>
+        DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(DateTimeOffset.Now, loc.GetTimeZone()).DateTime);
+
+    public static ComprehensiveZmanimCalendar CreateCalendar(DateOnly date, LocationInfo loc, AppSettings s)
+    {
+        var geo = new GeoLocation(loc.DisplayName, loc.Latitude, loc.Longitude,
+            Math.Max(0, loc.Elevation), loc.GetTimeZone());
+        return new ComprehensiveZmanimCalendar(geo)
+        {
+            LocalDate = date,
+            AstronomicalCalculator = CreateCalculator(s.Calculator),
+            UseElevation = s.UseElevation,
+            UseAstronomicalChatzos = s.UseAstronomicalChatzos,
+            CandleLightingOffset = s.CandleLightingOffset,
+        };
+    }
+
+    /// <summary>Sunset (elevation per settings) in the location's time zone: when the Hebrew date changes.</summary>
+    public static DateTimeOffset? Sunset(DateOnly date, LocationInfo loc, AppSettings s)
+    {
+        try
+        {
+            return CreateCalendar(date, loc, s).GetSunset() is { } t ? TimeZoneInfo.ConvertTime(t, loc.GetTimeZone()) : null;
+        }
+        catch { return null; } // polar day/night
+    }
+
+    public static List<ZmanResult> Compute(DateOnly date, LocationInfo loc, AppSettings s, IEnumerable<ZmanDef> zmanim)
+    {
+        var cal = CreateCalendar(date, loc, s);
+        var tz = loc.GetTimeZone();
+        var list = new List<ZmanResult>();
+        foreach (var z in zmanim)
+        {
+            DateTimeOffset? t = null;
+            try
+            {
+                if (z.Method.Invoke(cal, null) is DateTimeOffset dto)
+                    t = TimeZoneInfo.ConvertTime(dto, tz);
+            }
+            catch { /* some zmanim cannot be calculated on some days or latitudes */ }
+            list.Add(new ZmanResult(z, t));
+        }
+        return list;
+    }
+
+    /// <summary>The zmanim the user chose to show, sorted by time.</summary>
+    public static List<ZmanResult> ComputeVisible(DateOnly date, LocationInfo loc, AppSettings s)
+    {
+        var defs = s.VisibleZmanim.Where(ZmanCatalog.ById.ContainsKey).Select(id => ZmanCatalog.ById[id]);
+        return Compute(date, loc, s, defs)
+            .OrderBy(r => r.Time.HasValue ? 0 : 1)
+            .ThenBy(r => r.Time)
+            .ToList();
+    }
+
+    public static string FormatTime(DateTimeOffset? t, AppSettings s)
+    {
+        if (t is null) return Loc.T("N/A");
+        var fmt = s.Use24Hour ? (s.ShowSeconds ? "H:mm:ss" : "H:mm") : (s.ShowSeconds ? "h:mm:ss tt" : "h:mm tt");
+        var text = t.Value.ToString(fmt, System.Globalization.CultureInfo.InvariantCulture);
+        // In Hebrew, a left-to-right mark keeps "4:31 PM" from showing as "PM 4:31".
+        return Loc.IsHebrew ? "‎" + text : text;
+    }
+
+    public static string FormatCountdown(TimeSpan span)
+    {
+        if (span < TimeSpan.Zero) span = TimeSpan.Zero;
+        if (span <= TimeSpan.FromMinutes(10))
+        {
+            var secs = (int)Math.Ceiling(span.TotalSeconds);
+            return secs >= 60 ? Loc.F("in {0}m {1:00}s", secs / 60, secs % 60) : Loc.F("in {0}s", secs);
+        }
+        var totalMinutes = (int)Math.Ceiling(span.TotalMinutes);
+        int h = totalMinutes / 60, m = totalMinutes % 60;
+        return h > 0 ? Loc.F("in {0}h {1}m", h, m) : Loc.F("in {0} min", m);
+    }
+
+    public static (string English, string Hebrew, string Extra) HebrewDate(DateOnly date, AppSettings s)
+    {
+        var jc = new JewishCalendar(date) { InIsrael = s.InIsrael };
+        var en = new HebrewDateFormatter();
+        var he = new HebrewDateFormatter { IsHebrewFormat = true };
+
+        var f = Loc.IsHebrew ? he : en; // holidays, omer and parsha in the UI language
+        var extras = new List<string>();
+        void Add(string? x) { if (!string.IsNullOrWhiteSpace(x) && !extras.Contains(x)) extras.Add(x); }
+        Add(f.FormatYomTov(jc));
+        Add(f.FormatRoshChodesh(jc));
+        if (jc.GetDayOfOmer() > 0) Add(f.FormatOmer(jc));
+
+        // This week's parsha (from the upcoming Shabbos).
+        var shabbos = date.AddDays(((int)DayOfWeek.Saturday - (int)date.DayOfWeek + 7) % 7);
+        var sjc = new JewishCalendar(shabbos) { InIsrael = s.InIsrael };
+        var parsha = f.FormatParshah(sjc);
+        if (!string.IsNullOrWhiteSpace(parsha)) Add(Loc.F("Parshas {0}", parsha));
+        Add(f.FormatSpecialParshah(sjc));
+
+        return (en.Format(jc), he.Format(jc), string.Join(" · ", extras));
+    }
+}

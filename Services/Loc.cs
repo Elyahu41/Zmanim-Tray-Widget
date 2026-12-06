@@ -1,0 +1,226 @@
+using System.Globalization;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Data;
+using ZmanimTray.Models;
+
+namespace ZmanimTray.Services;
+
+/// <summary>
+/// English/Hebrew UI text. English is the key: <see cref="T"/> returns the Hebrew text when the
+/// app runs in Hebrew, and <see cref="Apply"/> translates a window's fixed XAML text the same way.
+/// </summary>
+public static class Loc
+{
+    static AppLanguage _choice = AppLanguage.System;
+
+    /// <summary>Uses the setting, or the Windows display language when it is "Match Windows".</summary>
+    public static void Init(AppLanguage choice) => _choice = choice;
+
+    public static bool IsHebrew => _choice switch
+    {
+        AppLanguage.Hebrew => true,
+        AppLanguage.English => false,
+        _ => WindowsIsHebrew,
+    };
+
+    /// <summary>The user's Windows display language (Settings › Time &amp; language › Language).</summary>
+    public static bool WindowsIsHebrew => CultureInfo.CurrentUICulture.TwoLetterISOLanguageName is "he" or "iw";
+
+    public static CultureInfo Culture => IsHebrew ? CultureInfo.GetCultureInfo("he-IL") : CultureInfo.CurrentCulture;
+
+    public static FlowDirection Flow => IsHebrew ? FlowDirection.RightToLeft : FlowDirection.LeftToRight;
+
+    /// <summary>Language code for place-name lookups.</summary>
+    public static string GeoLanguage => IsHebrew ? "he" : "en";
+
+    public static string T(string english) =>
+        IsHebrew && Hebrew.TryGetValue(english, out var he) ? he : english;
+
+    public static string F(string englishFormat, params object?[] args) =>
+        string.Format(Culture, T(englishFormat), args);
+
+    /// <summary>Sets the window's direction and translates its fixed (not data-bound) text.</summary>
+    public static void Apply(Window window)
+    {
+        window.FlowDirection = Flow;
+        window.Language = System.Windows.Markup.XmlLanguage.GetLanguage(Culture.IetfLanguageTag);
+        if (!IsHebrew) return;
+        Walk(window);
+    }
+
+    static void Walk(DependencyObject o)
+    {
+        switch (o)
+        {
+            case Window w:
+                w.Title = T(w.Title);
+                break;
+            case TextBlock tb when !IsBound(tb, TextBlock.TextProperty) && !string.IsNullOrEmpty(tb.Text):
+                tb.Text = T(tb.Text);
+                break;
+        }
+        if (o is HeaderedContentControl hc && hc.Header is string h && !IsBound(hc, HeaderedContentControl.HeaderProperty))
+            hc.Header = T(h);
+        if (o is ContentControl cc && cc.Content is string c && !IsBound(cc, ContentControl.ContentProperty))
+            cc.Content = T(c);
+        if (o is FrameworkElement fe && fe.ToolTip is string tip && !IsBound(fe, FrameworkElement.ToolTipProperty))
+            fe.ToolTip = T(tip);
+
+        foreach (var child in LogicalTreeHelper.GetChildren(o))
+            if (child is DependencyObject d) Walk(d);
+    }
+
+    static bool IsBound(DependencyObject o, DependencyProperty p) => BindingOperations.GetBindingExpressionBase(o, p) is not null;
+
+    static readonly Dictionary<string, string> Hebrew = new()
+    {
+        // ---- Popup ----
+        ["TODAY"] = "היום",
+        ["TOMORROW"] = "מחר",
+        ["YESTERDAY"] = "אתמול",
+        ["NEXT"] = "הזמן הבא",
+        ["Tomorrow "] = "מחר ",
+        ["Previous day"] = "היום הקודם",
+        ["Back to today"] = "חזרה להיום",
+        ["Next day"] = "היום הבא",
+        ["Change location"] = "שינוי מיקום",
+        ["Waiting for a location. Turn on location services or choose a location in Settings."] =
+            "ממתין למיקום. הפעילו את שירותי המיקום או בחרו מיקום בהגדרות.",
+        ["Refresh location"] = "רענון מיקום",
+        ["Settings"] = "הגדרות",
+        ["Locating…"] = "מאתר מיקום…",
+        ["Choose a location"] = "בחירת מיקום",
+        ["Using this device's location · click to change"] = "מיקום המכשיר · לחצו לשינוי",
+        ["Chosen location · click to change"] = "מיקום שנבחר · לחצו לשינוי",
+        ["Getting location…"] = "מקבל מיקום…",
+        ["Refreshing…"] = "מרענן…",
+        ["Reminder {0} min before"] = "תזכורת {0} דק' לפני",
+        ["After sunset ({0}), so the Hebrew date is already the next day."] =
+            "אחרי השקיעה ({0}), ולכן התאריך העברי כבר של היום הבא.",
+        ["N/A"] = "אין",
+        ["in {0}h {1}m"] = "בעוד {0} שע' {1} דק'",
+        ["in {0} min"] = "בעוד {0} דק'",
+        ["in {0}m {1:00}s"] = "בעוד {0}:{1:00} דק'",
+        ["in {0}s"] = "בעוד {0} שנ'",
+        ["Parshas {0}"] = "פרשת {0}",
+
+        // ---- App / tray / notifications ----
+        ["Zmanim"] = "זמנים",
+        ["Show zmanim"] = "הצגת הזמנים",
+        ["Settings…"] = "הגדרות…",
+        ["Exit"] = "יציאה",
+        ["Next: {0} {1}"] = "הבא: {0} {1}",
+        ["Zmanim · {0}"] = "זמנים · {0}",
+        ["Zmanim is running"] = "זמנים פועל",
+        ["Click the sun icon in the notification area to see today's zmanim. Right-click it for settings."] =
+            "לחצו על סמל השמש באזור ההודעות כדי לראות את זמני היום. לחיצה ימנית פותחת את ההגדרות.",
+        ["Updated {0}"] = "עודכן ב-{0}",
+        ["Couldn't get your location right now."] = "לא ניתן לקבל את המיקום כרגע.",
+        ["{0} Using the last known location."] = "{0} משתמש במיקום האחרון הידוע.",
+        ["Choose a location in Settings."] = "בחרו מיקום בהגדרות.",
+        ["{0} is in {1} minutes, at {2}."] = "{0} בעוד {1} דקות, ב-{2}.",
+        ["{0} is in 1 minute, at {1}."] = "{0} בעוד דקה, ב-{1}.",
+        ["{0} is now ({1})."] = "{0} עכשיו ({1}).",
+        ["{0} is in 15 minutes (this is a test)."] = "{0} בעוד 15 דקות (זו התראת בדיקה).",
+        ["Location access is off. Turn on Location (and \"Let desktop apps access your location\") in Windows Settings › Privacy & security › Location, or choose a location in Settings."] =
+            "הגישה למיקום כבויה. הפעילו את המיקום (ואת \"אפשר לאפליקציות שולחן עבודה לגשת למיקום שלך\") בהגדרות Windows › פרטיות ואבטחה › מיקום, או בחרו מיקום בהגדרות.",
+
+        // ---- Settings: window and Zmanim tab ----
+        ["Zmanim Settings"] = "הגדרות זמנים",
+        ["Check the zmanim to show in the popup. Tap the bell to get a reminder, and set how many minutes before. Times shown are for today."] =
+            "סמנו את הזמנים שיוצגו בחלון. לחצו על הפעמון כדי לקבל תזכורת, וקבעו כמה דקות לפני. השעות המוצגות הן של היום.",
+        ["Selected only"] = "רק הנבחרים",
+        ["Reset"] = "איפוס",
+        ["Restore the default zmanim and reminders"] = "החזרת הזמנים והתזכורות של ברירת המחדל",
+        ["Minutes before"] = "דקות לפני",
+        ["min"] = "דק'",
+        ["Lechumra only"] = "לחומרא בלבד",
+
+        // ---- Settings: Location tab ----
+        ["Location"] = "מיקום",
+        ["Use this device's location"] = "שימוש במיקום של המכשיר",
+        ["Uses Windows location services and updates every 30 minutes."] = "משתמש בשירותי המיקום של Windows ומתעדכן כל 30 דקות.",
+        ["Not located yet."] = "המיקום עדיין לא אותר.",
+        ["Locate now"] = "איתור עכשיו",
+        ["Search for a city. Zmanim stay fixed to that place."] = "חפשו עיר. הזמנים יישארו קבועים למקום הזה.",
+        ["Search"] = "חיפוש",
+        ["Advanced: enter coordinates"] = "מתקדם: הזנת קואורדינטות",
+        ["Set the exact latitude, longitude, elevation and time zone."] = "קבעו קו רוחב, קו אורך, גובה ואזור זמן מדויקים.",
+        ["Name"] = "שם",
+        ["Latitude (north is +)"] = "קו רוחב (צפון הוא +)",
+        ["Longitude (east is +)"] = "קו אורך (מזרח הוא +)",
+        ["Elevation (meters)"] = "גובה (מטרים)",
+        ["Time zone"] = "אזור זמן",
+        ["Copy current location"] = "העתקת המיקום הנוכחי",
+        ["Last location: {0} ({1:0.####}, {2:0.####}, {3:0} m)"] = "מיקום אחרון: {0} ({1:0.####}, {2:0.####}, {3:0} מ')",
+        ["Getting your location…"] = "מקבל את המיקום שלך…",
+        ["Couldn't get your location: {0}"] = "לא ניתן לקבל את המיקום: {0}",
+        ["No location chosen yet."] = "עדיין לא נבחר מיקום.",
+        ["Selected: {0} ({1:0.####}, {2:0.####}, {3:0} m, {4})"] = "נבחר: {0} ({1:0.####}, {2:0.####}, {3:0} מ', {4})",
+        ["Searching…"] = "מחפש…",
+        ["No places found. Try a different spelling, or enter coordinates below."] = "לא נמצאו מקומות. נסו איות אחר, או הזינו קואורדינטות למטה.",
+        ["Pick a place:"] = "בחרו מקום:",
+        ["Search failed (are you online?): {0}"] = "החיפוש נכשל (האם יש חיבור לאינטרנט?): {0}",
+        ["Latitude must be between -90 and 90."] = "קו הרוחב צריך להיות בין 90- ל-90.",
+        ["Longitude must be between -180 and 180."] = "קו האורך צריך להיות בין 180- ל-180.",
+        ["Elevation must be in meters (0 to 9000)."] = "הגובה צריך להיות במטרים (0 עד 9000).",
+        ["Pick a time zone."] = "בחרו אזור זמן.",
+        ["Search for a place and pick it from the list."] = "חפשו מקום ובחרו אותו מהרשימה.",
+
+        // ---- Settings: Reminders tab ----
+        ["Reminders"] = "תזכורות",
+        ["Zmanim reminders"] = "תזכורות זמנים",
+        ["Show a Windows notification before the zmanim you picked."] = "הצגת התראה של Windows לפני הזמנים שבחרתם.",
+        ["Default time before"] = "זמן ברירת מחדל לפני",
+        ["Used when you turn on a new reminder. You can set each zman separately."] = "משמש כשמפעילים תזכורת חדשה. אפשר לקבוע לכל זמן בנפרד.",
+        ["minutes before"] = "דקות לפני",
+        ["Apply to all reminders"] = "החלה על כל התזכורות",
+        ["Your reminders"] = "התזכורות שלך",
+        ["Edit in Zmanim tab"] = "עריכה בכרטיסיית זמנים",
+        ["Send a test notification"] = "שליחת התראת בדיקה",
+        ["If notifications don't appear, check that notifications are on for this app in Windows Settings › System › Notifications, and that Do Not Disturb is off."] =
+            "אם ההתראות לא מופיעות, ודאו שההתראות מופעלות לאפליקציה הזו בהגדרות Windows › מערכת › הודעות, ושמצב \"נא לא להפריע\" כבוי.",
+        ["No reminders yet. Turn on the bell next to a zman in the Zmanim tab."] = "אין עדיין תזכורות. הפעילו את הפעמון ליד זמן בכרטיסיית זמנים.",
+        ["• {0}: {1} min before"] = "• {0}: {1} דק' לפני",
+
+        // ---- Settings: General tab ----
+        ["General"] = "כללי",
+        ["Appearance"] = "מראה",
+        ["Match Windows"] = "כמו ב-Windows",
+        ["Light"] = "בהיר",
+        ["Dark"] = "כהה",
+        ["Language"] = "שפה",
+        ["Applies after you save."] = "ייכנס לתוקף אחרי השמירה.",
+        ["Time format"] = "תבנית שעה",
+        ["24-hour clock"] = "שעון 24 שעות",
+        ["Show seconds"] = "הצגת שניות",
+        ["Calendar"] = "לוח שנה",
+        ["In Israel"] = "בארץ ישראל",
+        ["Use the Israel holiday and parsha schedule."] = "שימוש בלוח החגים והפרשות של ארץ ישראל.",
+        ["Startup"] = "הפעלה",
+        ["Start with Windows"] = "הפעלה עם Windows",
+        ["Runs quietly in the notification area when you sign in, so reminders keep working. If you turned Zmanim off under Windows Settings › Apps › Startup, turn it back on there."] =
+            "פועל בשקט באזור ההודעות כשנכנסים למחשב, כדי שהתזכורות ימשיכו לעבוד. אם כיביתם את זמנים בהגדרות Windows › אפליקציות › הפעלה, הפעילו אותו שם מחדש.",
+
+        // ---- Settings: Advanced tab ----
+        ["Advanced"] = "מתקדם",
+        ["Calculation"] = "חישוב",
+        ["Astronomical calculator"] = "מחשבון אסטרונומי",
+        ["NOAA (default)"] = "NOAA (ברירת מחדל)",
+        ["SPA (Solar Position Algorithm)"] = "SPA (אלגוריתם מיקום השמש)",
+        ["Use elevation"] = "שימוש בגובה",
+        ["Adjusts sunrise/sunset-based zmanim for the location's height. Sea-level sunrise and sunset are not affected."] =
+            "מתאים לגובה המקום את הזמנים שתלויים בזריחה ובשקיעה. הנץ ושקיעה במישור לא מושפעים.",
+        ["Astronomical chatzos"] = "חצות אסטרונומי",
+        ["Calculate \"Chatzos Hayom\" as the sun's transit instead of the midpoint of sunrise and sunset."] =
+            "חישוב חצות היום לפי מעבר השמש בנקודה הגבוהה ביותר, במקום אמצע הזמן שבין הזריחה לשקיעה.",
+        ["Candle lighting"] = "הדלקת נרות",
+        ["minutes before sunset"] = "דקות לפני השקיעה",
+        ["About"] = "אודות",
+        ["Zmanim for Windows · calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav."] =
+            "זמנים ל-Windows · החישובים של Kosher.Zmanim {0} ({1} זמנים זמינים). הזמנים מחושבים ואינם פסק הלכה; התייעצו עם הרב.",
+        ["Cancel"] = "ביטול",
+        ["Save"] = "שמירה",
+    };
+}

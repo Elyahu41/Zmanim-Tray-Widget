@@ -1,0 +1,18 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <!-- Warm parchment palette with an amber accent -->
+    <SolidColorBrush x:Key="WindowBg" Color="#FBF8F3"/>
+    <SolidColorBrush x:Key="SurfaceBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="HeaderBg" Color="#F4ECDF"/>
+    <SolidColorBrush x:Key="TextPrimary" Color="#2A241D"/>
+    <SolidColorBrush x:Key="TextSecondary" Color="#7A6F62"/>
+    <SolidColorBrush x:Key="Accent" Color="#B7701A"/>
+    <SolidColorBrush x:Key="AccentText" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#F7E6C8"/>
+    <SolidColorBrush x:Key="Divider" Color="#E8DFD1"/>
+    <SolidColorBrush x:Key="HoverBg" Color="#EFE6D8"/>
+    <SolidColorBrush x:Key="InputBg" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="InputBorder" Color="#D9CDBB"/>
+    <SolidColorBrush x:Key="ErrorText" Color="#B3261E"/>
+    <Color x:Key="ShadowColor">#55000000</Color>
+</ResourceDictionary>

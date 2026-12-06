@@ -1,0 +1,42 @@
+# For a version tag (v1.2.3): builds the exe and the MSIX with build.ps1 and attaches both to a GitHub release.
+# The tag must match <Version> in ZmanimTray.csproj.
+# build.ps1 already has the Partner Center identity, so the MSIX is ready to upload to the Store.
+# To override it, set the repository variables MSIX_IDENTITY_NAME, MSIX_PUBLISHER, MSIX_PUBLISHER_DISPLAY_NAME.
+
+name: Release
+
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Build exe and MSIX
+        shell: pwsh
+        run: |
+          $version = "$env:GITHUB_REF_NAME".TrimStart('v')
+          $p = @{ Version = $version }
+          if ('${{ vars.MSIX_IDENTITY_NAME }}') { $p.IdentityName = '${{ vars.MSIX_IDENTITY_NAME }}' }
+          if ('${{ vars.MSIX_PUBLISHER }}') { $p.Publisher = '${{ vars.MSIX_PUBLISHER }}' }
+          if ('${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}') { $p.PublisherDisplayName = '${{ vars.MSIX_PUBLISHER_DISPLAY_NAME }}' }
+          ./build.ps1 @p
+
+      - name: Create GitHub release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          VERSION="${GITHUB_REF_NAME#v}"
+          gh release create "$GITHUB_REF_NAME" "dist/Zmanim-$VERSION.exe" "dist/Zmanim_${VERSION}_x64.msix" \
+            --title "Zmanim $VERSION" --generate-notes
