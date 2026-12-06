@@ -4,6 +4,14 @@ Everything to paste into Partner Center, in the order the submission pages ask f
 Screenshots are in `screenshots\` (1920×1080 PNG). To make them again after changing the app, run
 `Store\make-screenshots.ps1` during the daytime.
 
+Store logos are in `logos\`, for **Store listings › Store logos**:
+- `boxart-1x1-2160.png`: 1:1 box art
+- `poster-2x3-1440x2160.png`: 2:3 poster art
+- `tile-1x1-300.png`: 1:1 app tile icon
+
+The app's own logos (Start, taskbar, Store page icon) are inside the MSIX already. All of them come from
+`Packaging\make-icons.ps1`.
+
 ---
 
 ## Properties

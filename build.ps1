@@ -68,6 +68,20 @@ $makeappx = Get-ChildItem "${env:ProgramFiles(x86)}\Windows Kits\10\bin\*\x64\ma
     Sort-Object FullName -Descending | Select-Object -First 1
 if (-not $makeappx) { throw "makeappx.exe not found. Install the Windows SDK (it comes with Visual Studio's 'Windows application development' workload)." }
 
+# Index the scaled logos (Assets\*.scale-200.png etc.) so Windows can find them by their plain names.
+$makepri = Join-Path $makeappx.DirectoryName 'makepri.exe'
+$priConfig = Join-Path $root 'obj\priconfig.xml'
+& $makepri createconfig /cf $priConfig /dq en-US_he-IL /pv 10.0.0 /o | Out-Null
+if ($LASTEXITCODE) { throw "makepri createconfig failed" }
+# Only the logos are indexed: .NET's satellite folders (de\, tr\, ...) would be read as language folders.
+$priRoot = Join-Path $root 'obj\pri-root'
+if (Test-Path $priRoot) { Remove-Item $priRoot -Recurse -Force }
+New-Item -ItemType Directory $priRoot | Out-Null
+Copy-Item (Join-Path $root 'Packaging\Assets') (Join-Path $priRoot 'Assets') -Recurse
+Copy-Item (Join-Path $layout 'AppxManifest.xml') $priRoot
+& $makepri new /pr $priRoot /cf $priConfig /mn (Join-Path $priRoot 'AppxManifest.xml') /of (Join-Path $layout 'resources.pri') /o | Out-Null
+if ($LASTEXITCODE) { throw "makepri new failed" }
+
 $msix = Join-Path $dist "Zmanim_${Version}_x64.msix"
 & $makeappx.FullName pack /d $layout /p $msix /o
 if ($LASTEXITCODE) { throw "makeappx failed" }
