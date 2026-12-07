@@ -70,7 +70,7 @@ Calculations use Kosher.Zmanim, a .NET port of the KosherJava zmanim library. Zm
 The day's zmanim in your notification area, with reminders before any zman.
 
 ### What's new in this version
-Shows when Kiddush Levana can next be said, or until when it can still be said, with the moon's phase and a note when the moon has already set. Choose when it starts and when it ends, including Rabbi Ovadia Yosef's opinion (the whole night of the 15th). Sephardi zman names (Settings › General). A calendar button to jump to any date, by the Gregorian or the Hebrew calendar. A shorter default list of zmanim, and reminders are off until you turn them on.
+Shows when Kiddush Levana can next be said, or until when it can still be said, with the moon's phase and a note when the moon has already set. Choose when it starts and when it ends, including Rabbi Ovadia Yosef's opinion (the whole night of the 15th). Sephardi names for zmanim, months and holidays (Settings › General). A new About tab in Settings. A calendar button to jump to any date, by the Gregorian or the Hebrew calendar. A shorter default list of zmanim, and reminders are off until you turn them on.
 
 ### Product features (one per line in Partner Center)
 - Today's zmanim in the notification area, one click away
@@ -131,7 +131,7 @@ Zmanim Tray Widget *(שם המוצר צריך להיות שם ששמרתם ב-Pa
 זמני היום באזור ההודעות, עם תזכורות לפני כל זמן.
 
 ### מה חדש בגרסה זו
-מוצג מתי אפשר לומר קידוש לבנה בפעם הבאה, או עד מתי עוד אפשר, עם מופע הירח והערה כשהירח כבר שקע. אפשר לבחור את תחילת הזמן ואת סופו, כולל שיטת הרב עובדיה יוסף (כל ליל ט״ו). שמות זמנים בנוסח ספרדי (הגדרות › כללי). כפתור לוח שנה למעבר לכל תאריך, לפי הלוח הלועזי או העברי. רשימת זמנים קצרה יותר כברירת מחדל, והתזכורות כבויות עד שמפעילים אותן.
+מוצג מתי אפשר לומר קידוש לבנה בפעם הבאה, או עד מתי עוד אפשר, עם מופע הירח והערה כשהירח כבר שקע. אפשר לבחור את תחילת הזמן ואת סופו, כולל שיטת הרב עובדיה יוסף (כל ליל ט״ו). שמות זמנים בנוסח ספרדי (הגדרות › כללי). לשונית "אודות" חדשה בהגדרות. כפתור לוח שנה למעבר לכל תאריך, לפי הלוח הלועזי או העברי. רשימת זמנים קצרה יותר כברירת מחדל, והתזכורות כבויות עד שמפעילים אותן.
 
 ### תכונות המוצר
 - זמני היום באזור ההודעות, בלחיצה אחת
