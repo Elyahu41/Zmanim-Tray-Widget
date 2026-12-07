@@ -1,0 +1,73 @@
+<UserControl x:Class="ZmanimTray.Views.DatePickerPanel"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml">
+    <UserControl.Resources>
+        <!-- A day, or a calendar choice: rounded, with a hover tint. Colours are set from code. -->
+        <Style x:Key="Cell" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1.5"/>
+            <Setter Property="Foreground" Value="{DynamicResource TextPrimary}"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Grid>
+                            <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}"
+                                    BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6"/>
+                            <Border x:Name="hover" Background="{DynamicResource HoverBg}" CornerRadius="6" Opacity="0"/>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center" Margin="{TemplateBinding Padding}"/>
+                        </Grid>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="hover" Property="Opacity" Value="0.7"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </UserControl.Resources>
+
+    <StackPanel Margin="12,10,12,6">
+        <!-- Month and arrows -->
+        <Grid>
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="Auto"/>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <Button x:Name="PrevMonth" Style="{StaticResource IconButton}" Content="&#xE76B;" Click="PrevMonth_Click"/>
+            <TextBlock x:Name="MonthTitle" Grid.Column="1" HorizontalAlignment="Center" VerticalAlignment="Center"
+                       FontFamily="{StaticResource DisplayFont}" FontSize="16" FontWeight="SemiBold"
+                       Foreground="{DynamicResource TextPrimary}" Text="December 2026"/>
+            <Button x:Name="NextMonth" Grid.Column="2" Style="{StaticResource IconButton}" Content="&#xE76C;" Click="NextMonth_Click"/>
+        </Grid>
+
+        <!-- Which calendar -->
+        <Border HorizontalAlignment="Center" Margin="0,6,0,8" Padding="2" CornerRadius="8"
+                Background="{DynamicResource HeaderBg}">
+            <StackPanel Orientation="Horizontal">
+                <Button x:Name="GregorianMode" Style="{StaticResource Cell}" Padding="14,4" Click="GregorianMode_Click">
+                    <TextBlock x:Name="GregorianModeText" FontSize="12" Text="Gregorian"/>
+                </Button>
+                <Button x:Name="HebrewMode" Style="{StaticResource Cell}" Padding="14,4" Click="HebrewMode_Click">
+                    <TextBlock x:Name="HebrewModeText" FontSize="12" Text="Hebrew"/>
+                </Button>
+            </StackPanel>
+        </Border>
+
+        <UniformGrid x:Name="DayNames" Columns="7" Margin="0,0,0,2"/>
+        <UniformGrid x:Name="Days" Columns="7" Rows="6"/>
+
+        <Grid Margin="0,4,0,0">
+            <Button x:Name="TodayLink" Style="{StaticResource LinkButton}" HorizontalAlignment="Left" Click="Today_Click">
+                <TextBlock x:Name="TodayText" FontSize="12" Foreground="{DynamicResource Accent}" Text="Today"/>
+            </Button>
+            <Button x:Name="CloseLink" Style="{StaticResource LinkButton}" HorizontalAlignment="Right" Click="Close_Click">
+                <TextBlock x:Name="CloseText" FontSize="12" Foreground="{DynamicResource TextSecondary}" Text="Cancel"/>
+            </Button>
+        </Grid>
+    </StackPanel>
+</UserControl>

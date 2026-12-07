@@ -275,6 +275,16 @@
                         </Border>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Zman names"/>
+                                <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                                    <RadioButton x:Name="NamesAshkenazi" GroupName="Names" Content="Ashkenazi" Margin="0,0,20,0"/>
+                                    <RadioButton x:Name="NamesSephardi" GroupName="Names" Content="Sephardi"/>
+                                </StackPanel>
+                                <TextBlock x:Name="NamesExample" Style="{StaticResource Hint}" Margin="0,6,0,0"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitle}" Text="Time format"/>
                                 <CheckBox x:Name="Use24Hour" Style="{StaticResource Switch}" Content="24-hour clock" Margin="0,4,0,10"/>
                                 <CheckBox x:Name="ShowSeconds" Style="{StaticResource Switch}" Content="Show seconds"/>
@@ -345,11 +355,22 @@
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitle}" Text="Kiddush Levana"/>
-                                <TextBlock Style="{StaticResource Hint}" Text="Shown under the date: when it can next be said, or until when it can still be said." Margin="0,0,0,8"/>
-                                <ComboBox x:Name="KiddushLevanaBox" Width="380" HorizontalAlignment="Left" SelectedValuePath="Tag">
-                                    <ComboBoxItem Tag="ThreeDaysToHalfway" Content="3 days after the molad, until halfway to the next molad"/>
-                                    <ComboBoxItem Tag="SevenDaysToFifteen" Content="7 days after the molad, until 15 days after it"/>
-                                    <ComboBoxItem Tag="Hidden" Content="Don't show"/>
+                                <CheckBox x:Name="ShowKiddushLevana" Style="{StaticResource Switch}">
+                                    <StackPanel>
+                                        <TextBlock Text="Show under the date"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="When it can next be said, or until when it can still be said."/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Starts" Margin="0,12,0,4"/>
+                                <ComboBox x:Name="KiddushLevanaStartBox" Width="380" HorizontalAlignment="Left" SelectedValuePath="Tag">
+                                    <ComboBoxItem Tag="ThreeDays" Content="3 days after the molad"/>
+                                    <ComboBoxItem Tag="SevenDays" Content="7 days after the molad"/>
+                                </ComboBox>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Ends" Margin="0,10,0,4"/>
+                                <ComboBox x:Name="KiddushLevanaEndBox" Width="380" HorizontalAlignment="Left" SelectedValuePath="Tag">
+                                    <ComboBoxItem Tag="HalfwayBetweenMoldos" Content="Halfway to the next molad"/>
+                                    <ComboBoxItem Tag="FifteenDays" Content="15 days after the molad"/>
+                                    <ComboBoxItem Tag="WholeNightOf15th" Content="The whole night of the 15th (Rabbi Ovadia Yosef)"/>
                                 </ComboBox>
                             </StackPanel>
                         </Border>

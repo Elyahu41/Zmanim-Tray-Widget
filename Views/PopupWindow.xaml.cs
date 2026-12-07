@@ -49,16 +49,60 @@ public partial class PopupWindow : Window
         IsVisibleChanged += (_, _) => { if (IsVisible) _secondTimer.Start(); else _secondTimer.Stop(); };
         PreviewKeyDown += (_, e) =>
         {
-            if (e.Key == Key.Escape) HidePopup();
+            bool picking = PickerOpen;
+            if (e.Key == Key.Escape) { if (picking) ClosePicker(); else HidePopup(); }
             else if (e.Key is Key.Left or Key.Right)
             {
-                // The arrow pointing at "next day" moves forward, in either direction of text.
+                // The arrow pointing at "next" moves forward, in either direction of text:
+                // a day, or a month while the calendar is open.
                 bool forward = (e.Key == Key.Right) != Loc.IsHebrew;
-                _dayOffset += forward ? 1 : -1;
-                Render();
+                if (picking) DatePicker.Shift(forward ? 1 : -1);
+                else { _dayOffset += forward ? 1 : -1; Render(); }
             }
-            else if (e.Key == Key.Home) { _dayOffset = 0; Render(); }
+            else if (e.Key == Key.Home && !picking) { _dayOffset = 0; Render(); }
         };
+        DatePicker.DateChosen += date =>
+        {
+            ClosePicker();
+            _dayOffset = date.DayNumber - TodayHere().DayNumber;
+            Render();
+        };
+        DatePicker.Cancelled += ClosePicker;
+        // The popup sits on the taskbar: when its height changes (calendar opened or closed), keep it there.
+        SizeChanged += (_, _) => { if (IsVisible) PositionNearTray(); };
+    }
+
+    bool PickerOpen => DatePicker.Visibility == Visibility.Visible;
+
+    DateOnly TodayHere() => App.Current.Location is { } loc ? ZmanimService.Today(loc) : DateOnly.FromDateTime(DateTime.Now);
+
+    void OpenPicker()
+    {
+        var today = TodayHere();
+        DatePicker.Open(today.AddDays(_dayOffset), today);
+        DatePicker.Visibility = Visibility.Visible;
+        NextCard.Visibility = Visibility.Collapsed;
+        ListArea.Visibility = Visibility.Collapsed;
+    }
+
+    void ClosePicker()
+    {
+        if (!PickerOpen) return;
+        DatePicker.Visibility = Visibility.Collapsed;
+        ListArea.Visibility = Visibility.Visible;
+        Render(); // shows the next-zman card again if there is one
+    }
+
+    // Used by the snapshot tool.
+    internal void ShowPickerForSnapshot(bool hebrewCalendar)
+    {
+        if (!PickerOpen) OpenPicker();
+        DatePicker.UseHebrewCalendar(hebrewCalendar);
+    }
+
+    void Calendar_Click(object sender, RoutedEventArgs e)
+    {
+        if (PickerOpen) ClosePicker(); else OpenPicker();
     }
 
     void HidePopup()
@@ -77,6 +121,8 @@ public partial class PopupWindow : Window
     public void ShowNearTray()
     {
         _dayOffset = 0;
+        DatePicker.Visibility = Visibility.Collapsed;
+        ListArea.Visibility = Visibility.Visible;
         _scrolledDay = int.MinValue; // always re-scroll to the next zman when opened
         Render();
         Opacity = 0; // avoid a flash at the default position before we know our size
@@ -204,7 +250,7 @@ public partial class PopupWindow : Window
 
         if (next?.Time is { } nt)
         {
-            NextCard.Visibility = Visibility.Visible;
+            NextCard.Visibility = PickerOpen ? Visibility.Collapsed : Visibility.Visible;
             NextName.Text = next.Def.Name;
             var isTomorrow = ZmanimService.Today(loc) != DateOnly.FromDateTime(nt.DateTime);
             NextTime.Text = (isTomorrow ? Loc.T("Tomorrow ") : "") + ZmanimService.FormatTime(nt, s);
@@ -234,29 +280,36 @@ public partial class PopupWindow : Window
         var relative = left.TotalDays >= 2
             ? Loc.F(kl.IsOpen ? "{0} days left" : "in {0} days", (int)Math.Floor(left.TotalDays))
             : ZmanimService.FormatCountdown(left);
-        var fmt = kl.IsOpen ? "Kiddush Levana until {0}" : "Kiddush Levana from {0}";
-        // English: "… from Sat, Dec 12, 3:50 AM" / "in 5 days". Hebrew dates are longer, so the time moves
-        // to the second line with the countdown, where it can't be split from its AM/PM.
-        LevanaText.Text = Loc.IsHebrew
-            ? Loc.F(fmt, FormatDate(when)) + "\n" + ZmanimService.FormatTime(when, s) + " · " + relative
-            : Loc.F(fmt, FormatDateTime(when, s)) + "\n" + relative;
+        // When it lasts the whole night of the 15th, the exact time doesn't matter: name the night instead.
+        var endText = kl.LastNight is { } night
+            ? Loc.F("the night of {0}", FormatDate(night.ToDateTime(TimeOnly.MinValue)))
+            : FormatDateTime(kl.End, s);
+        var main = !kl.IsOpen ? Loc.F("Kiddush Levana from {0}", FormatDateTime(kl.Start, s))
+            : kl.LastNight is { } n ? Loc.F("Kiddush Levana through the night of {0}", FormatDate(n.ToDateTime(TimeOnly.MinValue)))
+            : Loc.F("Kiddush Levana until {0}", endText);
+        LevanaText.Text = main + " · " + relative; // one line; the Viewbox shrinks it to fit
         LevanaText.Foreground = (System.Windows.Media.Brush)FindResource(kl.IsOpen ? "Accent" : "TextSecondary");
         LevanaText.FontWeight = kl.IsOpen ? FontWeights.SemiBold : FontWeights.Normal;
-        LevanaRow.ToolTip = Loc.F("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), FormatDateTime(kl.End, s))
-                            + "\n" + Loc.T(s.KiddushLevana == KiddushLevanaOpinion.SevenDaysToFifteen
-                                ? "7 days after the molad, until 15 days after it"
-                                : "3 days after the molad, until halfway to the next molad");
+        LevanaRow.ToolTip = Loc.F("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), endText)
+                            + "\n" + Loc.T(s.KiddushLevanaStart == KiddushLevanaStart.SevenDays ? "7 days after the molad" : "3 days after the molad")
+                            + " · " + Loc.T(s.KiddushLevanaEnd switch
+                            {
+                                KiddushLevanaEnd.FifteenDays => "15 days after the molad",
+                                KiddushLevanaEnd.WholeNightOf15th => "The whole night of the 15th (Rabbi Ovadia Yosef)",
+                                _ => "Halfway to the next molad",
+                            });
         MoonLit.Data = MoonGeometry(kl.MoonAge(now), 6);
     }
 
+    static string FormatDate(DateTime t) => t.ToString(Loc.IsHebrew ? "dddd, d בMMMM" : "ddd, MMM d", Loc.Culture);
     static string FormatDate(DateTimeOffset t) => t.ToString(Loc.IsHebrew ? "dddd, d בMMMM" : "ddd, MMM d", Loc.Culture);
 
     static string FormatDateTime(DateTimeOffset t, AppSettings s)
     {
         var date = FormatDate(t);
-        var time = ZmanimService.FormatTime(t, s).Replace(' ', ' '); // never break "3:50 AM" across lines
-        // In a Hebrew sentence, embed the time as left-to-right so "3:50 AM" stays in one piece.
-        return Loc.IsHebrew ? $"{date}, ‪{time.TrimStart('‎')}‬" : $"{date}, {time}";
+        var time = ZmanimService.FormatTime(t, s).Replace(' ', '\u00A0'); // never break "3:50 AM" apart
+        // In a Hebrew sentence, left-to-right marks on both sides keep "3:50 AM" in order (WPF ignores embedding marks).
+        return Loc.IsHebrew ? $"{date}, \u200E{time.TrimStart('\u200E')}\u200E" : $"{date}, {time}";
     }
 
     /// <summary>The lit part of the moon at this age, as seen from the northern hemisphere (waxing on the right).</summary>

@@ -47,7 +47,7 @@ public partial class App : Application
         var snapIdx = Array.IndexOf(e.Args, "--snapshot");
         if (snapIdx >= 0 && snapIdx + 1 < e.Args.Length)
         {
-            Snapshot.Run(this, e.Args[snapIdx + 1], e.Args.Contains("--dark"), e.Args.Contains("--he"));
+            Snapshot.Run(this, e.Args[snapIdx + 1], e.Args.Contains("--dark"), e.Args.Contains("--he"), e.Args.Contains("--sephardi"));
             return;
         }
 
@@ -68,6 +68,7 @@ public partial class App : Application
 
         Settings = SettingsStore.Load();
         Loc.Init(Settings.Language);
+        ZmanDef.Sephardi = Settings.NameStyle == ZmanNameStyle.Sephardi;
         ApplyTheme();
         StartupManager.Apply(Settings.StartWithWindows);
         Location = CurrentConfiguredLocation();
@@ -187,12 +188,14 @@ public partial class App : Application
         if (languageChanged)
         {
             Loc.Init(Settings.Language);
+            ZmanDef.Sephardi = Settings.NameStyle == ZmanNameStyle.Sephardi;
             // Windows translate their text when created, so start the popup afresh.
             _popup?.Close();
             _popup = null;
             if (_tray is not null) _tray.ContextMenuStrip = BuildTrayMenu();
             Status = "";
         }
+        ZmanDef.Sephardi = Settings.NameStyle == ZmanNameStyle.Sephardi;
         ApplyTheme();
         StartupManager.Apply(Settings.StartWithWindows);
         Location = CurrentConfiguredLocation(); // show the new location at once
@@ -339,6 +342,7 @@ public partial class App : Application
         Settings = s;
         Location = loc;
         Loc.Init(s.Language);
+        ZmanDef.Sephardi = s.NameStyle == ZmanNameStyle.Sephardi;
         SetStatus(Loc.F("Updated {0}", Loc.IsHebrew ? "9:41" : "9:41 AM"), false);
     }
 }

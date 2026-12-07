@@ -70,7 +70,7 @@ Calculations use Kosher.Zmanim, a .NET port of the KosherJava zmanim library. Zm
 The day's zmanim in your notification area, with reminders before any zman.
 
 ### What's new in this version
-Shows when Kiddush Levana can next be said, or until when it can still be said, with the moon's current phase. Choose the opinion, or hide it, in Settings › Advanced. A shorter default list of zmanim, and reminders are now off until you turn them on.
+Sephardi zman names (Settings › General). A calendar button to jump to any date, by the Gregorian or the Hebrew calendar. Kiddush Levana: choose when it starts and when it ends separately, including Rabbi Ovadia Yosef's opinion (the whole night of the 15th).
 
 ### Product features (one per line in Partner Center)
 - Today's zmanim in the notification area, one click away
@@ -131,7 +131,7 @@ Zmanim Tray Widget *(שם המוצר צריך להיות שם ששמרתם ב-Pa
 זמני היום באזור ההודעות, עם תזכורות לפני כל זמן.
 
 ### מה חדש בגרסה זו
-מוצג מתי אפשר לומר קידוש לבנה בפעם הבאה, או עד מתי עוד אפשר, עם המופע הנוכחי של הירח. אפשר לבחור את השיטה, או להסתיר, בהגדרות › מתקדם. רשימת זמנים קצרה יותר כברירת מחדל, והתזכורות כבויות עד שמפעילים אותן.
+שמות זמנים בנוסח ספרדי (הגדרות › כללי). כפתור לוח שנה למעבר לכל תאריך, לפי הלוח הלועזי או העברי. קידוש לבנה: בחירה נפרדת של תחילת הזמן וסופו, כולל שיטת הרב עובדיה יוסף (כל ליל ט״ו).
 
 ### תכונות המוצר
 - זמני היום באזור ההודעות, בלחיצה אחת

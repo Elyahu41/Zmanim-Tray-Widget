@@ -109,8 +109,21 @@ public static class Loc
         ["in {0} days"] = "בעוד {0} ימים",
         ["{0} days left"] = "נותרו {0} ימים",
         ["Kiddush Levana this month: from {0} until {1}."] = "קידוש לבנה החודש: מ{0} עד {1}.",
-        ["3 days after the molad, until halfway to the next molad"] = "3 ימים אחרי המולד, עד חצי הזמן שבין מולד למולד",
-        ["7 days after the molad, until 15 days after it"] = "7 ימים אחרי המולד, עד 15 יום אחריו",
+        ["the night of {0}"] = "סוף הלילה של {0}",
+        ["Kiddush Levana through the night of {0}"] = "קידוש לבנה עד סוף הלילה של {0}",
+        ["3 days after the molad"] = "3 ימים אחרי המולד",
+        ["7 days after the molad"] = "7 ימים אחרי המולד",
+        ["Halfway to the next molad"] = "חצי הזמן שבין מולד למולד",
+        ["15 days after the molad"] = "15 יום אחרי המולד",
+        ["The whole night of the 15th (Rabbi Ovadia Yosef)"] = "כל ליל ט״ו (הרב עובדיה יוסף)",
+
+        // ---- Date picker ----
+        ["Choose a date"] = "בחירת תאריך",
+        ["Gregorian"] = "לועזי",
+        ["Hebrew"] = "עברי",
+        ["Today"] = "היום",
+        ["Previous month"] = "החודש הקודם",
+        ["Next month"] = "החודש הבא",
 
         // ---- App / tray / notifications ----
         ["Zmanim"] = "זמנים",
@@ -225,9 +238,13 @@ public static class Loc
         ["Candle lighting"] = "הדלקת נרות",
         ["minutes before sunset"] = "דקות לפני השקיעה",
         ["Kiddush Levana"] = "קידוש לבנה",
-        ["Shown under the date: when it can next be said, or until when it can still be said."] =
-            "מוצג מתחת לתאריך: מתי אפשר לומר אותו בפעם הבאה, או עד מתי עוד אפשר.",
-        ["Don't show"] = "לא להציג",
+        ["Show under the date"] = "הצגה מתחת לתאריך",
+        ["When it can next be said, or until when it can still be said."] = "מתי אפשר לומר אותו בפעם הבאה, או עד מתי עוד אפשר.",
+        ["Starts"] = "תחילה",
+        ["Ends"] = "סוף",
+        ["Zman names"] = "שמות הזמנים",
+        ["Ashkenazi"] = "אשכנזי",
+        ["Sephardi"] = "ספרדי",
         ["About"] = "אודות",
         ["Zmanim for Windows · calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav."] =
             "זמנים ל-Windows · החישובים של Kosher.Zmanim {0} ({1} זמנים זמינים). הזמנים מחושבים ואינם פסק הלכה; התייעצו עם הרב.",

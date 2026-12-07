@@ -14,10 +14,17 @@ namespace ZmanimTray;
 /// </summary>
 static class Snapshot
 {
-    public static void Run(App app, string folder, bool dark, bool hebrew = false)
+    public static void Run(App app, string folder, bool dark, bool hebrew = false, bool sephardi = false)
     {
         Directory.CreateDirectory(folder);
         var s = new AppSettings { Theme = dark ? ThemeChoice.Dark : ThemeChoice.Light, StartWithWindows = false, Language = hebrew ? AppLanguage.Hebrew : AppLanguage.English };
+        if (sephardi)
+        {
+            // Sephardi names and Rabbi Ovadia Yosef's Kiddush Levana times.
+            s.NameStyle = ZmanNameStyle.Sephardi;
+            s.KiddushLevanaStart = KiddushLevanaStart.SevenDays;
+            s.KiddushLevanaEnd = KiddushLevanaEnd.WholeNightOf15th;
+        }
         var loc = new LocationInfo
         {
             Name = "Lakewood, New Jersey", Latitude = 40.0821, Longitude = -74.2097, Elevation = 20,
@@ -25,12 +32,17 @@ static class Snapshot
         };
         app.SetStateForSnapshot(s, loc);
         app.ApplyTheme();
-        var suffix = (dark ? "-dark" : "") + (hebrew ? "-he" : "");
+        var suffix = (dark ? "-dark" : "") + (hebrew ? "-he" : "") + (sephardi ? "-sephardi" : "");
 
         var popup = new PopupWindow { Left = -5000, Top = -5000, ShowActivated = false };
         popup.Render();
         popup.Show();
         Save((FrameworkElement)popup.Content, Path.Combine(folder, $"popup{suffix}.png"));
+        foreach (var hebrewCalendar in new[] { false, true })
+        {
+            popup.ShowPickerForSnapshot(hebrewCalendar);
+            Save((FrameworkElement)popup.Content, Path.Combine(folder, $"picker-{(hebrewCalendar ? "hebrew" : "gregorian")}{suffix}.png"));
+        }
         popup.Close();
 
         var settings = new SettingsWindow { Left = -5000, Top = -5000, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual };

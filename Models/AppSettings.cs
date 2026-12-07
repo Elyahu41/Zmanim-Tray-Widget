@@ -7,8 +7,14 @@ namespace ZmanimTray.Models;
 public enum LocationMode { Device, Chosen, Manual }
 public enum ThemeChoice { System, Light, Dark }
 public enum AppLanguage { System, English, Hebrew }
-/// <summary>When Kiddush Levana starts and ends, or Hidden to not show it.</summary>
-public enum KiddushLevanaOpinion { ThreeDaysToHalfway, SevenDaysToFifteen, Hidden }
+public enum ZmanNameStyle { Ashkenazi, Sephardi }
+/// <summary>When Kiddush Levana may first be said.</summary>
+public enum KiddushLevanaStart { ThreeDays, SevenDays }
+/// <summary>
+/// When Kiddush Levana may last be said. WholeNightOf15th: Rabbi Ovadia Yosef's opinion that the exact
+/// time doesn't matter and it may be said all of the night of the 15th, until dawn.
+/// </summary>
+public enum KiddushLevanaEnd { HalfwayBetweenMoldos, FifteenDays, WholeNightOf15th }
 
 public sealed class LocationInfo
 {
@@ -71,7 +77,7 @@ public sealed class AppSettings
     static readonly string[] V1DefaultReminders =
         ["GetSofZmanShmaMGA72Minutes", "GetSofZmanShmaGRA", "GetSofZmanTfilaGRA", "GetSeaLevelSunset"];
 
-    const int CurrentVersion = 2;
+    const int CurrentVersion = 3;
     public int SettingsVersion { get; set; }
 
     /// <summary>Moves settings saved by an older version to this one. Choices the user changed are kept.</summary>
@@ -83,6 +89,20 @@ public sealed class AppSettings
             if (Reminders.Count == V1DefaultReminders.Length && V1DefaultReminders.All(Reminders.ContainsKey)
                 && Reminders.Values.All(m => m == 15))
                 Reminders = DefaultReminders();
+        }
+        if (SettingsVersion < 3)
+        {
+            switch (KiddushLevana)
+            {
+                case "SevenDaysToFifteen":
+                    KiddushLevanaStart = KiddushLevanaStart.SevenDays;
+                    KiddushLevanaEnd = KiddushLevanaEnd.FifteenDays;
+                    break;
+                case "Hidden":
+                    ShowKiddushLevana = false;
+                    break;
+            }
+            KiddushLevana = null;
         }
         SettingsVersion = CurrentVersion;
     }
@@ -104,6 +124,7 @@ public sealed class AppSettings
     // General
     public ThemeChoice Theme { get; set; } = ThemeChoice.System;
     public AppLanguage Language { get; set; } = AppLanguage.System;
+    public ZmanNameStyle NameStyle { get; set; } = ZmanNameStyle.Ashkenazi;
     public bool Use24Hour { get; set; }
     public bool ShowSeconds { get; set; }
     public bool StartWithWindows { get; set; } = true;
@@ -115,7 +136,12 @@ public sealed class AppSettings
     public bool UseElevation { get; set; }
     public bool UseAstronomicalChatzos { get; set; } = true;
     public double CandleLightingOffset { get; set; } = 18;
-    public KiddushLevanaOpinion KiddushLevana { get; set; } = KiddushLevanaOpinion.ThreeDaysToHalfway;
+    public bool ShowKiddushLevana { get; set; } = true;
+    public KiddushLevanaStart KiddushLevanaStart { get; set; } = KiddushLevanaStart.ThreeDays;
+    public KiddushLevanaEnd KiddushLevanaEnd { get; set; } = KiddushLevanaEnd.HalfwayBetweenMoldos;
+    /// <summary>The single Kiddush Levana setting of version 1.0.1; read once by <see cref="Upgrade"/>.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? KiddushLevana { get; set; }
 
     public AppSettings Clone()
     {

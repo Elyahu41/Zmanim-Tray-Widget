@@ -10,13 +10,28 @@ namespace ZmanimTray.Services;
 public sealed record ZmanDef(string Id, string EnglishName, MethodInfo Method, string? Caution)
 {
     public string HebrewName { get; } = HebrewZmanNames.Translate(EnglishName);
-    public string Name => Loc.IsHebrew ? HebrewName : EnglishName;
+    public string SephardiEnglishName { get; } = SephardiZmanNames.FromEnglish(EnglishName);
+    public string SephardiHebrewName { get; } = SephardiZmanNames.FromHebrew(HebrewZmanNames.Translate(EnglishName));
+
+    /// <summary>Set from the settings: show the Sephardi forms of the names.</summary>
+    public static bool Sephardi { get; set; }
+
+    public string Name => (Loc.IsHebrew, Sephardi) switch
+    {
+        (true, false) => HebrewName,
+        (true, true) => SephardiHebrewName,
+        (false, true) => SephardiEnglishName,
+        _ => EnglishName,
+    };
 }
 
 public sealed record ZmanResult(ZmanDef Def, DateTimeOffset? Time);
 
-/// <summary>A month's Kiddush Levana window. <see cref="IsOpen"/>: it can be said now, until <see cref="End"/>.</summary>
-public sealed record KiddushLevanaInfo(bool IsOpen, DateTimeOffset Start, DateTimeOffset End, DateTimeOffset Molad)
+/// <summary>
+/// A month's Kiddush Levana window. <see cref="IsOpen"/>: it can be said now, until <see cref="End"/>.
+/// <see cref="LastNight"/> is set when it lasts the whole night of the 15th: the evening that night begins.
+/// </summary>
+public sealed record KiddushLevanaInfo(bool IsOpen, DateTimeOffset Start, DateTimeOffset End, DateTimeOffset Molad, DateOnly? LastNight)
 {
     /// <summary>The moon's age in days at <paramref name="now"/> (0 = new moon, about 14.8 = full).</summary>
     public double MoonAge(DateTimeOffset now)
@@ -185,8 +200,8 @@ public static class ZmanimService
     /// </summary>
     public static KiddushLevanaInfo? NextKiddushLevana(LocationInfo loc, AppSettings s, DateTimeOffset now)
     {
-        if (s.KiddushLevana == KiddushLevanaOpinion.Hidden) return null;
-        bool seven = s.KiddushLevana == KiddushLevanaOpinion.SevenDaysToFifteen;
+        if (!s.ShowKiddushLevana) return null;
+        bool seven = s.KiddushLevanaStart == KiddushLevanaStart.SevenDays;
         var tz = loc.GetTimeZone();
         var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, tz).DateTime);
         // Each Hebrew month gives its own window. Stepping 20 days at a time reaches the next month
@@ -195,12 +210,38 @@ public static class ZmanimService
         {
             var jc = new JewishCalendar(day);
             var start = seven ? jc.GetTchilasZmanKidushLevana7Days() : jc.GetTchilasZmanKidushLevana3Days();
-            var end = seven ? jc.GetSofZmanKidushLevana15Days() : jc.GetSofZmanKidushLevanaBetweenMoldos();
+            DateOnly? night = null;
+            DateTimeOffset? end;
+            switch (s.KiddushLevanaEnd)
+            {
+                case KiddushLevanaEnd.FifteenDays:
+                    end = jc.GetSofZmanKidushLevana15Days();
+                    break;
+                case KiddushLevanaEnd.WholeNightOf15th:
+                    // The night of the 15th starts on the evening of the 14th and lasts until dawn.
+                    night = new JewishCalendar(jc.JewishYear, jc.JewishMonth, 14).LocalDate;
+                    end = Dawn(night.Value.AddDays(1), loc, s);
+                    break;
+                default:
+                    end = jc.GetSofZmanKidushLevanaBetweenMoldos();
+                    break;
+            }
             if (start is not { } st || end is not { } en || now >= en) continue;
             var molad = st - TimeSpan.FromDays(seven ? 7 : 3);
-            return new KiddushLevanaInfo(now >= st, TimeZoneInfo.ConvertTime(st, tz), TimeZoneInfo.ConvertTime(en, tz), molad);
+            return new KiddushLevanaInfo(now >= st, TimeZoneInfo.ConvertTime(st, tz), TimeZoneInfo.ConvertTime(en, tz), molad, night);
         }
         return null;
+    }
+
+    /// <summary>Alos (16.1°) on that morning; sunrise, then 5 AM, where the sun doesn't go low enough.</summary>
+    static DateTimeOffset Dawn(DateOnly date, LocationInfo loc, AppSettings s)
+    {
+        var cal = CreateCalendar(date, loc, s);
+        try { if (cal.GetAlos16Point1Degrees() is { } a) return a; } catch { }
+        try { if (cal.GetSeaLevelSunrise() is { } r) return r; } catch { }
+        var tz = loc.GetTimeZone();
+        var five = date.ToDateTime(new TimeOnly(5, 0));
+        return new DateTimeOffset(five, tz.GetUtcOffset(five));
     }
 
     public static (string English, string Hebrew, string Extra) HebrewDate(DateOnly date, AppSettings s)

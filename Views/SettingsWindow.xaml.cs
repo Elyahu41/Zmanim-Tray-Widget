@@ -72,6 +72,21 @@ public partial class SettingsWindow : Window
 
     // ================= Load =================
 
+    /// <summary>A few names in the chosen style, e.g. "Sof Zeman Shema GR"A · Sheqi'a (Mishor) · Tzet Geonim 8.5°".</summary>
+    void UpdateNamesExample()
+    {
+        bool sephardi = NamesSephardi.IsChecked == true;
+        var ids = new[] { "GetSofZmanShmaGRA", "GetSeaLevelSunset", "GetTzaisGeonim8Point5Degrees" };
+        NamesExample.Text = string.Join(" · ", ids.Where(ZmanCatalog.ById.ContainsKey).Select(id => ZmanCatalog.ById[id]).Select(z =>
+            (Loc.IsHebrew, sephardi) switch
+            {
+                (true, true) => z.SephardiHebrewName,
+                (true, false) => z.HebrewName,
+                (false, true) => z.SephardiEnglishName,
+                _ => z.EnglishName,
+            }));
+    }
+
     void LoadAll()
     {
         LoadZmanim();
@@ -114,6 +129,10 @@ public partial class SettingsWindow : Window
         LangSystem.IsChecked = _s.Language == AppLanguage.System;
         LangEnglish.IsChecked = _s.Language == AppLanguage.English;
         LangHebrew.IsChecked = _s.Language == AppLanguage.Hebrew;
+        NamesAshkenazi.Checked += (_, _) => UpdateNamesExample();
+        NamesSephardi.Checked += (_, _) => UpdateNamesExample();
+        NamesSephardi.IsChecked = _s.NameStyle == ZmanNameStyle.Sephardi;
+        NamesAshkenazi.IsChecked = _s.NameStyle == ZmanNameStyle.Ashkenazi;
         Use24Hour.IsChecked = _s.Use24Hour;
         ShowSeconds.IsChecked = _s.ShowSeconds;
         InIsrael.IsChecked = _s.InIsrael;
@@ -125,8 +144,11 @@ public partial class SettingsWindow : Window
         UseElevation.IsChecked = _s.UseElevation;
         AstroChatzos.IsChecked = _s.UseAstronomicalChatzos;
         CandleOffset.Text = _s.CandleLightingOffset.ToString(CultureInfo.InvariantCulture);
-        KiddushLevanaBox.SelectedValue = _s.KiddushLevana.ToString();
-        if (KiddushLevanaBox.SelectedIndex < 0) KiddushLevanaBox.SelectedIndex = 0;
+        ShowKiddushLevana.IsChecked = _s.ShowKiddushLevana;
+        KiddushLevanaStartBox.SelectedValue = _s.KiddushLevanaStart.ToString();
+        if (KiddushLevanaStartBox.SelectedIndex < 0) KiddushLevanaStartBox.SelectedIndex = 0;
+        KiddushLevanaEndBox.SelectedValue = _s.KiddushLevanaEnd.ToString();
+        if (KiddushLevanaEndBox.SelectedIndex < 0) KiddushLevanaEndBox.SelectedIndex = 0;
         var libVersion = typeof(Kosher.Zmanim.ComprehensiveZmanimCalendar).Assembly.GetName().Version;
         AboutText.Text = Loc.F("Zmanim for Windows · calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav.",
             libVersion?.ToString(3), ZmanCatalog.All.Count);
@@ -408,7 +430,10 @@ public partial class SettingsWindow : Window
         _s.Calculator = CalculatorBox.SelectedValue as string ?? "NOAA";
         _s.UseElevation = UseElevation.IsChecked == true;
         _s.UseAstronomicalChatzos = AstroChatzos.IsChecked == true;
-        if (Enum.TryParse<KiddushLevanaOpinion>(KiddushLevanaBox.SelectedValue as string, out var kl)) _s.KiddushLevana = kl;
+        _s.ShowKiddushLevana = ShowKiddushLevana.IsChecked == true;
+        if (Enum.TryParse<KiddushLevanaStart>(KiddushLevanaStartBox.SelectedValue as string, out var kls)) _s.KiddushLevanaStart = kls;
+        if (Enum.TryParse<KiddushLevanaEnd>(KiddushLevanaEndBox.SelectedValue as string, out var kle)) _s.KiddushLevanaEnd = kle;
+        _s.NameStyle = NamesSephardi.IsChecked == true ? ZmanNameStyle.Sephardi : ZmanNameStyle.Ashkenazi;
         if (double.TryParse(CandleOffset.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var co) && co is >= 0 and <= 120)
             _s.CandleLightingOffset = co;
 
