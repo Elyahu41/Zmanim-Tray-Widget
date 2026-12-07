@@ -234,8 +234,12 @@ public partial class PopupWindow : Window
         var relative = left.TotalDays >= 2
             ? Loc.F(kl.IsOpen ? "{0} days left" : "in {0} days", (int)Math.Floor(left.TotalDays))
             : ZmanimService.FormatCountdown(left);
-        LevanaText.Text = Loc.F(kl.IsOpen ? "Kiddush Levana until {0}" : "Kiddush Levana from {0}", FormatDateTime(when, s))
-                          + " · " + relative;
+        var fmt = kl.IsOpen ? "Kiddush Levana until {0}" : "Kiddush Levana from {0}";
+        // English: "… from Sat, Dec 12, 3:50 AM" / "in 5 days". Hebrew dates are longer, so the time moves
+        // to the second line with the countdown, where it can't be split from its AM/PM.
+        LevanaText.Text = Loc.IsHebrew
+            ? Loc.F(fmt, FormatDate(when)) + "\n" + ZmanimService.FormatTime(when, s) + " · " + relative
+            : Loc.F(fmt, FormatDateTime(when, s)) + "\n" + relative;
         LevanaText.Foreground = (System.Windows.Media.Brush)FindResource(kl.IsOpen ? "Accent" : "TextSecondary");
         LevanaText.FontWeight = kl.IsOpen ? FontWeights.SemiBold : FontWeights.Normal;
         LevanaRow.ToolTip = Loc.F("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), FormatDateTime(kl.End, s))
@@ -245,10 +249,12 @@ public partial class PopupWindow : Window
         MoonLit.Data = MoonGeometry(kl.MoonAge(now), 6);
     }
 
+    static string FormatDate(DateTimeOffset t) => t.ToString(Loc.IsHebrew ? "dddd, d בMMMM" : "ddd, MMM d", Loc.Culture);
+
     static string FormatDateTime(DateTimeOffset t, AppSettings s)
     {
-        var date = t.ToString(Loc.IsHebrew ? "dddd, d בMMMM" : "ddd, MMM d", Loc.Culture);
-        var time = ZmanimService.FormatTime(t, s);
+        var date = FormatDate(t);
+        var time = ZmanimService.FormatTime(t, s).Replace(' ', ' '); // never break "3:50 AM" across lines
         // In a Hebrew sentence, embed the time as left-to-right so "3:50 AM" stays in one piece.
         return Loc.IsHebrew ? $"{date}, ‪{time.TrimStart('‎')}‬" : $"{date}, {time}";
     }
