@@ -8,9 +8,11 @@ Zmanim are calculated, not a psak. Ask your rav which zmanim to follow.
 
 ## Download
 
+<a href="https://apps.microsoft.com/detail/9pjz9vhm55l7"><img src="https://get.microsoft.com/images/en-us%20dark.svg" alt="Get it from Microsoft" width="200"/></a>
+
 Windows 10 (1809) or later, 64-bit. Two forms:
 
-- **Microsoft Store** (coming soon, as *Zmanim Tray Widget*): installs and updates like any Store app, and works with Smart App Control on.
+- **[Microsoft Store](https://apps.microsoft.com/detail/9pjz9vhm55l7)** (recommended): installs and updates like any Store app, and works with Smart App Control on.
 - **`Zmanim-<version>.exe`** from the [Releases](https://github.com/Elyahu41/Zmanim-Tray-Widget/releases) page: a single file. No installer and no .NET install needed; put it anywhere and run it. It is not code-signed, so the first time Windows SmartScreen may say "Windows protected your PC": click **More info**, then **Run anyway**. PCs with Smart App Control turned on block it.
 
 ## Features
@@ -54,7 +56,7 @@ Unsigned builds are blocked on PCs where Smart App Control is on.
 
 ## Publishing to the Microsoft Store
 
-The app is reserved in [Partner Center](https://partner.microsoft.com/dashboard) as **Zmanim Tray Widget**. `build.ps1` already has its Product identity values, so `dist\Zmanim_<version>_x64.msix` is ready to upload.
+The app is published as [Zmanim Tray Widget](https://apps.microsoft.com/detail/9pjz9vhm55l7) and managed in [Partner Center](https://partner.microsoft.com/dashboard). `build.ps1` already has its Product identity values, so `dist\Zmanim_<version>_x64.msix` is ready to upload.
 
 - [Store/listing.md](Store/listing.md): the text for every listing field (English and Hebrew), the age-rating answers and the `runFullTrust` justification.
 - [Store/screenshots](Store/screenshots): the Store screenshots.
