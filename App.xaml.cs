@@ -47,7 +47,9 @@ public partial class App : Application
         var snapIdx = Array.IndexOf(e.Args, "--snapshot");
         if (snapIdx >= 0 && snapIdx + 1 < e.Args.Length)
         {
-            Snapshot.Run(this, e.Args[snapIdx + 1], e.Args.Contains("--dark"), e.Args.Contains("--he"), e.Args.Contains("--sephardi"));
+            var locIdx = Array.IndexOf(e.Args, "--location");
+            Snapshot.Run(this, e.Args[snapIdx + 1], e.Args.Contains("--dark"), e.Args.Contains("--he"), e.Args.Contains("--sephardi"),
+                locIdx >= 0 && locIdx + 1 < e.Args.Length ? e.Args[locIdx + 1] : null);
             return;
         }
 

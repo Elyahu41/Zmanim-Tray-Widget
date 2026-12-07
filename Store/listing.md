@@ -70,13 +70,14 @@ Calculations use Kosher.Zmanim, a .NET port of the KosherJava zmanim library. Zm
 The day's zmanim in your notification area, with reminders before any zman.
 
 ### What's new in this version
-Shows when Kiddush Levana can next be said, or until when it can still be said, with the moon's phase and a note when the moon has already set. Choose when it starts and when it ends, including Rabbi Ovadia Yosef's opinion (the whole night of the 15th). Sephardi names for zmanim, months and holidays (Settings › General). A new About tab in Settings. A calendar button to jump to any date, by the Gregorian or the Hebrew calendar. A shorter default list of zmanim, and reminders are off until you turn them on.
+New: the day's Daf Yomi under the date, off until you turn it on (Settings › Advanced), in Hebrew or with Sephardi names to match the app. Also shows when Kiddush Levana can next be said, or until when it can still be said, with the moon's phase and a note when the moon has already set. Choose when it starts and when it ends, including Rabbi Ovadia Yosef's opinion (the whole night of the 15th). Sephardi names for zmanim, months and holidays (Settings › General). A new About tab in Settings. A calendar button to jump to any date, by the Gregorian or the Hebrew calendar. A shorter default list of zmanim, and reminders are off until you turn them on.
 
 ### Product features (one per line in Partner Center)
 - Today's zmanim in the notification area, one click away
 - Next zman with a live countdown
 - Choose from 170+ zmanim
 - Reminders a set number of minutes before any zman
+- Daf Yomi under the date (optional)
 - Device location, a chosen city, or exact coordinates
 - Hebrew date, holidays, Omer and weekly parsha
 - Light and dark themes
@@ -131,13 +132,14 @@ Zmanim Tray Widget *(שם המוצר צריך להיות שם ששמרתם ב-Pa
 זמני היום באזור ההודעות, עם תזכורות לפני כל זמן.
 
 ### מה חדש בגרסה זו
-מוצג מתי אפשר לומר קידוש לבנה בפעם הבאה, או עד מתי עוד אפשר, עם מופע הירח והערה כשהירח כבר שקע. אפשר לבחור את תחילת הזמן ואת סופו, כולל שיטת הרב עובדיה יוסף (כל ליל ט״ו). שמות זמנים בנוסח ספרדי (הגדרות › כללי). לשונית "אודות" חדשה בהגדרות. כפתור לוח שנה למעבר לכל תאריך, לפי הלוח הלועזי או העברי. רשימת זמנים קצרה יותר כברירת מחדל, והתזכורות כבויות עד שמפעילים אותן.
+חדש: הדף היומי מתחת לתאריך, כבוי עד שמפעילים אותו (הגדרות › מתקדם), בעברית או בנוסח ספרדי בהתאם לאפליקציה. כמו כן מוצג מתי אפשר לומר קידוש לבנה בפעם הבאה, או עד מתי עוד אפשר, עם מופע הירח והערה כשהירח כבר שקע. אפשר לבחור את תחילת הזמן ואת סופו, כולל שיטת הרב עובדיה יוסף (כל ליל ט״ו). שמות זמנים בנוסח ספרדי (הגדרות › כללי). לשונית "אודות" חדשה בהגדרות. כפתור לוח שנה למעבר לכל תאריך, לפי הלוח הלועזי או העברי. רשימת זמנים קצרה יותר כברירת מחדל, והתזכורות כבויות עד שמפעילים אותן.
 
 ### תכונות המוצר
 - זמני היום באזור ההודעות, בלחיצה אחת
 - הזמן הבא עם ספירה לאחור
 - בחירה מתוך יותר מ-170 זמנים
 - תזכורות כמה דקות לפני כל זמן
+- הדף היומי מתחת לתאריך (לבחירה)
 - מיקום המכשיר, עיר לבחירה או קואורדינטות מדויקות
 - תאריך עברי, חגים, ספירת העומר ופרשת השבוע
 - ערכת נושא בהירה וכהה

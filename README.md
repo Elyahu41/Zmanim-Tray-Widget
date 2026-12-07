@@ -22,6 +22,7 @@ Windows 10 (1809) or later, 64-bit. Two forms:
   Alos 16.1°, Misheyakir 10.2°, Sunrise (Sea Level), Sof Zman Shma MG"A 72 Minutes, Sof Zman Shma GR"A, Sof Zman Tfila GR"A, Mincha Gedola GR"A (At Least 30 Min), Sunset (Sea Level), Tzais Geonim 8.5°, Tzais 72 Minutes.
 - **Sephardi names:** Settings › General › Zman names switches to Sephardi forms (Sof Zeman Shema, Sheqi'a, Tzet), in English and in Hebrew.
 - **Kiddush Levana:** under the date, when it can next be said, or until when it can still be said, with the moon's phase. The start (3 or 7 days after the molad) and the end (halfway to the next molad, 15 days, or the whole night of the 15th per Rabbi Ovadia Yosef) are set separately.
+- **Daf Yomi:** optionally, the day's daf under the date (Settings › Advanced), in Hebrew or with Sephardi spelling to match the app.
 - **Location:** use the device's location (Windows location services), search for a city, or enter latitude, longitude, elevation and time zone yourself.
 - **Background refresh:** every 30 minutes, after the PC wakes from sleep, and at midnight. With the device's location it gets a fresh fix. With a chosen location it only recalculates.
 - **Reminders:** off until you turn them on. A bell on each zman, with its own "minutes before". A Windows notification shows at that time. Reminders missed while the PC slept are skipped, not shown late.

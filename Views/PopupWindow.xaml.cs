@@ -203,6 +203,9 @@ public partial class PopupWindow : Window
         HebrewDateHe.Text = he;
         ExtraInfo.Text = extra;
         ExtraInfo.Visibility = string.IsNullOrWhiteSpace(extra) ? Visibility.Collapsed : Visibility.Visible;
+        var daf = s.ShowDafYomi ? CalendarNames.DafYomi(date) : null;
+        DafRow.Visibility = daf is null ? Visibility.Collapsed : Visibility.Visible;
+        DafText.Text = daf is null ? "" : Loc.F("Daf Yomi: {0}", daf);
 
         if (loc is null)
         {

@@ -27,6 +27,28 @@ public static class CalendarNames
     public static string Levana(string englishFormat, params object?[] args) =>
         Loc.F(ZmanDef.Sephardi ? englishFormat.Replace("Kiddush Levana", "Birkat Levana") : englishFormat, args);
 
+    /// <summary>
+    /// The day's Daf Yomi Bavli: "Berachos 5", "Berakhot 5" with Sephardi names, or "ברכות ה׳" in Hebrew.
+    /// Null before the first cycle (1923).
+    /// </summary>
+    public static string? DafYomi(DateOnly date)
+    {
+        Daf daf;
+        try { daf = new JewishCalendar(date.ToDateTime(TimeOnly.MinValue)).GetDafYomiBavli(); }
+        catch (ArgumentException) { return null; }
+        if (Loc.IsHebrew) return Hebrew.FormatDafYomiBavli(daf);
+        if (!ZmanDef.Sephardi) return English.FormatDafYomiBavli(daf);
+        return SephardiMasechtos[daf.MasechtaNumber] + " " + daf.DafNumber;
+    }
+
+    static readonly string[] SephardiMasechtos =
+    [
+        "Berakhot", "Shabbat", "Eruvin", "Pesaḥim", "Shekalim", "Yoma", "Sukka", "Beitza", "Rosh Hashana", "Taanit",
+        "Megilla", "Moed Katan", "Ḥagiga", "Yevamot", "Ketubot", "Nedarim", "Nazir", "Sota", "Gittin", "Kiddushin",
+        "Bava Kamma", "Bava Metzia", "Bava Batra", "Sanhedrin", "Makkot", "Shevuot", "Avoda Zara", "Horayot", "Zevaḥim",
+        "Menaḥot", "Ḥullin", "Bekhorot", "Arakhin", "Temura", "Keritot", "Me'ila", "Kinnim", "Tamid", "Middot", "Nidda",
+    ];
+
     /// <summary>"Parshas {0}", or "Parshat {0}" with Sephardi names.</summary>
     public static string Parsha(string name) => Loc.F(ZmanDef.Sephardi ? "Parshat {0}" : "Parshas {0}", name);
 

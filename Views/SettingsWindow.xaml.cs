@@ -151,6 +151,7 @@ public partial class SettingsWindow : Window
         if (KiddushLevanaStartBox.SelectedIndex < 0) KiddushLevanaStartBox.SelectedIndex = 0;
         KiddushLevanaEndBox.SelectedValue = _s.KiddushLevanaEnd.ToString();
         if (KiddushLevanaEndBox.SelectedIndex < 0) KiddushLevanaEndBox.SelectedIndex = 0;
+        ShowDafYomi.IsChecked = _s.ShowDafYomi;
         var libVersion = typeof(Kosher.Zmanim.ComprehensiveZmanimCalendar).Assembly.GetName().Version;
         AboutText.Text = Loc.F("Calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav.",
             libVersion?.ToString(3), ZmanCatalog.All.Count);
@@ -459,6 +460,7 @@ public partial class SettingsWindow : Window
         _s.ShowKiddushLevana = ShowKiddushLevana.IsChecked == true;
         if (Enum.TryParse<KiddushLevanaStart>(KiddushLevanaStartBox.SelectedValue as string, out var kls)) _s.KiddushLevanaStart = kls;
         if (Enum.TryParse<KiddushLevanaEnd>(KiddushLevanaEndBox.SelectedValue as string, out var kle)) _s.KiddushLevanaEnd = kle;
+        _s.ShowDafYomi = ShowDafYomi.IsChecked == true;
         _s.NameStyle = NamesSephardi.IsChecked == true ? ZmanNameStyle.Sephardi : ZmanNameStyle.Ashkenazi;
         if (double.TryParse(CandleOffset.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var co) && co is >= 0 and <= 120)
             _s.CandleLightingOffset = co;

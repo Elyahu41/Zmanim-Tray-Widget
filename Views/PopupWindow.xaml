@@ -65,6 +65,13 @@
                                            Text="Kiddush Levana from Thu, Dec 10, 6:42 PM · in 4 days"/>
                             </Viewbox>
                         </Grid>
+                        <!-- The day's Daf Yomi (off by default) -->
+                        <StackPanel x:Name="DafRow" Orientation="Horizontal" Margin="0,4,0,0" Visibility="Collapsed">
+                            <TextBlock Text="&#xE736;" FontFamily="{StaticResource IconFont}" FontSize="12" Width="12"
+                                       Foreground="{DynamicResource Accent}" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="DafText" Margin="6,0,0,0" FontSize="12" Foreground="{DynamicResource TextSecondary}"
+                                       VerticalAlignment="Center" Text="Daf Yomi: Berachos 5"/>
+                        </StackPanel>
                         <Button x:Name="LocationButton" Style="{StaticResource LinkButton}" Margin="-4,6,0,0"
                                 HorizontalAlignment="Left" Click="LocationButton_Click" ToolTip="Change location">
                             <StackPanel Orientation="Horizontal">

@@ -6,7 +6,9 @@
   Builds the app, renders the popup and settings with the app's own --snapshot mode
   (light, dark and Hebrew), and places each on a warm background with a caption.
   The times shown are for Lakewood, NJ at the moment you run it, so run it in the daytime.
+  Pass -Location "Name|lat|lon|elevation|time zone" to use another city (where it is daytime now).
 #>
+param([string]$Location)
 $ErrorActionPreference = 'Stop'
 Add-Type -AssemblyName System.Drawing
 
@@ -23,7 +25,8 @@ if ($LASTEXITCODE) { throw "dotnet publish failed" }
 
 Remove-Item $raw -Recurse -Force -ErrorAction SilentlyContinue
 foreach ($flags in @('', '--dark', '--he')) {
-    $p = Start-Process (Join-Path $exeDir 'Zmanim.exe') -ArgumentList "--snapshot `"$raw`" $flags" -PassThru -Wait
+    $locArg = if ($Location) { "--location `"$Location`"" } else { '' }
+    $p = Start-Process (Join-Path $exeDir 'Zmanim.exe') -ArgumentList "--snapshot `"$raw`" $flags $locArg" -PassThru -Wait
     if ($p.ExitCode) { throw "snapshot $flags failed" }
 }
 
@@ -129,7 +132,7 @@ function New-Shot {
 Write-Host "Composing..."
 New-Shot -Name '1-popup.png' -Image 'popup.png' -Label 'Zmanim' `
     -Title "Today's zmanim, one click away" `
-    -Subtitle 'Lives in the notification area. Click the sun to see the day''s zmanim, the next one coming up, and the Hebrew date.'
+    -Subtitle 'Lives in the notification area. Click the sun to see the day''s zmanim, the next one coming up, the Hebrew date and, if you like, the Daf Yomi.'
 New-Shot -Name '2-choose-zmanim.png' -Image 'settings-zmanim.png' -Window -ImageLeft -Label 'Your list' `
     -Title 'Your zmanim, from a list of 170+' `
     -Subtitle 'Choose which zmanim to show from every zman in the comprehensive zmanim calendar: Alos, Misheyakir, Sof Zman Shma MG"A and GR"A, Plag, Tzais and many more.'

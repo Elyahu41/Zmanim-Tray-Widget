@@ -1,0 +1,33 @@
+# Makes the Microsoft Store screenshots with Store/make-screenshots.ps1 and uploads them as an artifact.
+# Run it from the Actions tab. The times shown are for "location" at the moment it runs, so pick a city where it is daytime.
+
+name: Store screenshots
+
+on:
+  workflow_dispatch:
+    inputs:
+      location:
+        description: 'Name|lat|lon|elevation|time zone (empty: Lakewood, NJ)'
+        required: false
+        default: ''
+
+jobs:
+  screenshots:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: '10.0.x'
+
+      - name: Make screenshots
+        shell: pwsh
+        env:
+          SNAP_LOCATION: ${{ inputs.location }}
+        run: ./Store/make-screenshots.ps1 -Location $env:SNAP_LOCATION
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: store-screenshots
+          path: Store/screenshots/*.png

@@ -10,14 +10,15 @@ namespace ZmanimTray;
 
 /// <summary>
 /// Developer tool: renders the popup and each settings tab to PNG files
-/// (Zmanim.exe --snapshot &lt;folder&gt; [--dark]). Doesn't touch saved settings.
+/// (Zmanim.exe --snapshot &lt;folder&gt; [--dark] [--he] [--sephardi] [--location "Name|lat|lon|elevation|time zone"]).
+/// Doesn't touch saved settings. The default location is Lakewood, NJ.
 /// </summary>
 static class Snapshot
 {
-    public static void Run(App app, string folder, bool dark, bool hebrew = false, bool sephardi = false)
+    public static void Run(App app, string folder, bool dark, bool hebrew = false, bool sephardi = false, string? location = null)
     {
         Directory.CreateDirectory(folder);
-        var s = new AppSettings { Theme = dark ? ThemeChoice.Dark : ThemeChoice.Light, StartWithWindows = false, Language = hebrew ? AppLanguage.Hebrew : AppLanguage.English };
+        var s = new AppSettings { Theme = dark ? ThemeChoice.Dark : ThemeChoice.Light, StartWithWindows = false, Language = hebrew ? AppLanguage.Hebrew : AppLanguage.English, ShowDafYomi = true };
         if (sephardi)
         {
             // Sephardi names and Rabbi Ovadia Yosef's Kiddush Levana times.
@@ -30,6 +31,14 @@ static class Snapshot
             Name = "Lakewood, New Jersey", Latitude = 40.0821, Longitude = -74.2097, Elevation = 20,
             TimeZoneId = "America/New_York",
         };
+        if (location?.Split('|') is [var name, var lat, var lon, var elev, var tz])
+            loc = new LocationInfo
+            {
+                Name = name, TimeZoneId = tz,
+                Latitude = double.Parse(lat, System.Globalization.CultureInfo.InvariantCulture),
+                Longitude = double.Parse(lon, System.Globalization.CultureInfo.InvariantCulture),
+                Elevation = double.Parse(elev, System.Globalization.CultureInfo.InvariantCulture),
+            };
         app.SetStateForSnapshot(s, loc);
         app.ApplyTheme();
         var suffix = (dark ? "-dark" : "") + (hebrew ? "-he" : "") + (sephardi ? "-sephardi" : "");

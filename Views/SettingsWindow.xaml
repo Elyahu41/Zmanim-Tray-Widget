@@ -374,6 +374,17 @@
                                 </ComboBox>
                             </StackPanel>
                         </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Daf Yomi"/>
+                                <CheckBox x:Name="ShowDafYomi" Style="{StaticResource Switch}">
+                                    <StackPanel>
+                                        <TextBlock Text="Show under the date"/>
+                                        <TextBlock Style="{StaticResource Hint}" Text="The day's daf in the Daf Yomi Bavli cycle."/>
+                                    </StackPanel>
+                                </CheckBox>
+                            </StackPanel>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </TabItem>

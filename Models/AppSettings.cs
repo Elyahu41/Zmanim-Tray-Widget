@@ -139,6 +139,7 @@ public sealed class AppSettings
     public bool ShowKiddushLevana { get; set; } = true;
     public KiddushLevanaStart KiddushLevanaStart { get; set; } = KiddushLevanaStart.ThreeDays;
     public KiddushLevanaEnd KiddushLevanaEnd { get; set; } = KiddushLevanaEnd.HalfwayBetweenMoldos;
+    public bool ShowDafYomi { get; set; }
     /// <summary>The single Kiddush Levana setting of version 1.0.1; read once by <see cref="Upgrade"/>.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? KiddushLevana { get; set; }
