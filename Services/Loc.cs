@@ -1,4 +1,4 @@
-using System.Globalization;
+﻿using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
@@ -249,8 +249,32 @@ public static class Loc
         ["Ashkenazi"] = "אשכנזי",
         ["Sephardi"] = "ספרדי",
         ["About"] = "אודות",
-        ["Zmanim for Windows · calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav."] =
-            "זמנים ל-Windows · החישובים של Kosher.Zmanim {0} ({1} זמנים זמינים). הזמנים מחושבים ואינם פסק הלכה; התייעצו עם הרב.",
+        ["Calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav."] =
+            "החישובים של Kosher.Zmanim {0} ({1} זמנים זמינים). הזמנים מחושבים ואינם פסק הלכה; התייעצו עם הרב.",
+        ["Version {0}"] = "גרסה {0}",
+        ["Made by Elyahu Jacobi"] = "פותח על ידי Elyahu Jacobi",
+        ["Every zman in this app is calculated by Kosher.Zmanim, Elyahu Jacobi's .NET port of the KosherJava zmanim library."] =
+            "כל הזמנים באפליקציה מחושבים על ידי Kosher.Zmanim, ההסבה של Elyahu Jacobi לספריית הזמנים KosherJava.",
+        ["Zmanim Tray Widget on GitHub"] = "Zmanim Tray Widget ב-GitHub",
+        ["Kosher.Zmanim.NET on GitHub"] = "Kosher.Zmanim.NET ב-GitHub",
+        ["With thanks to"] = "תודות",
+        ["Author of KosherJava, the zmanim library that Kosher.Zmanim is ported from. This app would not exist without his years of work on it."] =
+            "מחבר KosherJava, ספריית הזמנים ש-Kosher.Zmanim הוסבה ממנה. בלי שנות עבודתו עליה, האפליקציה הזו לא הייתה קיימת.",
+        ["KosherJava on GitHub"] = "KosherJava ב-GitHub",
+        ["Moonrise and moonset for Kiddush Levana are based on his SunCalc library (BSD 2-Clause license)."] =
+            "זמני זריחת הירח ושקיעתו לקידוש לבנה מבוססים על ספריית SunCalc שלו (רישיון BSD 2-Clause).",
+        ["SunCalc on GitHub"] = "SunCalc ב-GitHub",
+        ["Feedback"] = "משוב",
+        ["Found a problem or have an idea? Open an issue on GitHub. If you like the app, a review in the Microsoft Store helps others find it."] =
+            "מצאתם בעיה או יש לכם רעיון? פתחו Issue ב-GitHub. אם האפליקציה מוצאת חן בעיניכם, ביקורת ב-Microsoft Store עוזרת לאחרים למצוא אותה.",
+        ["Report a problem or suggest a feature"] = "דיווח על בעיה או הצעת תכונה",
+        ["Rate in the Microsoft Store"] = "דרגו ב-Microsoft Store",
+        ["Good to know"] = "כדאי לדעת",
+        ["No accounts, ads or tracking. Your settings stay on this computer; the privacy policy lists the few times the app goes online."] =
+            "אין חשבונות, פרסומות או מעקב. ההגדרות נשמרות במחשב הזה; מדיניות הפרטיות מפרטת את המקרים הספורים שבהם האפליקציה מתחברת לרשת.",
+        ["Free and open source under the GNU LGPL 2.1."] = "חינמית וקוד פתוח לפי רישיון GNU LGPL 2.1.",
+        ["Privacy policy"] = "מדיניות פרטיות",
+        ["License"] = "רישיון",
         ["Cancel"] = "ביטול",
         ["Save"] = "שמירה",
     };

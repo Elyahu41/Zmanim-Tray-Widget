@@ -48,7 +48,7 @@ static class Snapshot
         var settings = new SettingsWindow { Left = -5000, Top = -5000, ShowActivated = false, WindowStartupLocation = WindowStartupLocation.Manual };
         settings.OnlySelected.IsChecked = true; // show the chosen zmanim and their reminders
         settings.Show();
-        foreach (var tab in new[] { "Zmanim", "Location", "Reminders", "General", "Advanced" })
+        foreach (var tab in new[] { "Zmanim", "Location", "Reminders", "General", "Advanced", "About" })
         {
             settings.SelectTab(tab);
             Save((FrameworkElement)settings.Content, Path.Combine(folder, $"settings-{tab.ToLowerInvariant()}{suffix}.png"),

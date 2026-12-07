@@ -374,10 +374,65 @@
                                 </ComboBox>
                             </StackPanel>
                         </Border>
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- ================= About ================= -->
+            <TabItem Header="About" Tag="About">
+                <ScrollViewer VerticalScrollBarVisibility="Auto">
+                    <StackPanel Margin="20,16,20,12">
+                        <Grid Margin="0,4,0,16">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Image x:Name="AppIcon" Width="56" Height="56" Margin="0,0,14,0" VerticalAlignment="Center"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                <TextBlock Text="Zmanim Tray Widget" FontSize="20" FontWeight="SemiBold"/>
+                                <TextBlock x:Name="VersionText" Style="{StaticResource Hint}" Margin="0,2,0,0"/>
+                            </StackPanel>
+                        </Grid>
+
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
-                                <TextBlock Style="{StaticResource SectionTitle}" Text="About"/>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Made by Elyahu Jacobi"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Every zman in this app is calculated by Kosher.Zmanim, Elyahu Jacobi's .NET port of the KosherJava zmanim library."/>
+                                <Button Style="{StaticResource WebLink}" Content="Zmanim Tray Widget on GitHub" Tag="https://github.com/Elyahu41/Zmanim-Tray-Widget" Click="Link_Click" Margin="0,10,0,0"/>
+                                <Button Style="{StaticResource WebLink}" Content="Kosher.Zmanim.NET on GitHub" Tag="https://github.com/Elyahu41/Kosher.Zmanim.NET" Click="Link_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="With thanks to"/>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Eliyahu Hershfeld" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Author of KosherJava, the zmanim library that Kosher.Zmanim is ported from. This app would not exist without his years of work on it."/>
+                                <Button Style="{StaticResource WebLink}" Content="KosherJava on GitHub" Tag="https://github.com/KosherJava/zmanim" Click="Link_Click" Margin="0,10,0,0"/>
+                                <TextBlock Style="{StaticResource FieldLabel}" Text="Vladimir Agafonkin" FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource TextPrimary}" Margin="0,16,0,4"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Moonrise and moonset for Kiddush Levana are based on his SunCalc library (BSD 2-Clause license)."/>
+                                <Button Style="{StaticResource WebLink}" Content="SunCalc on GitHub" Tag="https://github.com/mourner/suncalc" Click="Link_Click" Margin="0,10,0,0"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Feedback"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Found a problem or have an idea? Open an issue on GitHub. If you like the app, a review in the Microsoft Store helps others find it."/>
+                                <Button Style="{StaticResource WebLink}" Content="Report a problem or suggest a feature" Tag="https://github.com/Elyahu41/Zmanim-Tray-Widget/issues" Click="Link_Click" Margin="0,10,0,0"/>
+                                <Button Style="{StaticResource WebLink}" Content="Rate in the Microsoft Store" Tag="ms-windows-store://review/?ProductId=9PJZ9VHM55L7" Click="Link_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Good to know"/>
                                 <TextBlock x:Name="AboutText" Style="{StaticResource Hint}"/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="No accounts, ads or tracking. Your settings stay on this computer; the privacy policy lists the few times the app goes online."/>
+                                <TextBlock Style="{StaticResource Hint}" Margin="0,8,0,0" Text="Free and open source under the GNU LGPL 2.1."/>
+                                <Button Style="{StaticResource WebLink}" Content="Privacy policy" Tag="https://github.com/Elyahu41/Zmanim-Tray-Widget/blob/main/PRIVACY.md" Click="Link_Click" Margin="0,10,0,0"/>
+                                <Button Style="{StaticResource WebLink}" Content="License" Tag="https://github.com/Elyahu41/Zmanim-Tray-Widget/blob/main/LICENSE" Click="Link_Click"/>
                             </StackPanel>
                         </Border>
                     </StackPanel>

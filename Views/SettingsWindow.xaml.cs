@@ -5,6 +5,8 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Data;
 using System.Windows.Input;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
 using ZmanimTray.Models;
 using ZmanimTray.Services;
 
@@ -150,8 +152,32 @@ public partial class SettingsWindow : Window
         KiddushLevanaEndBox.SelectedValue = _s.KiddushLevanaEnd.ToString();
         if (KiddushLevanaEndBox.SelectedIndex < 0) KiddushLevanaEndBox.SelectedIndex = 0;
         var libVersion = typeof(Kosher.Zmanim.ComprehensiveZmanimCalendar).Assembly.GetName().Version;
-        AboutText.Text = Loc.F("Zmanim for Windows · calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav.",
+        AboutText.Text = Loc.F("Calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav.",
             libVersion?.ToString(3), ZmanCatalog.All.Count);
+        VersionText.Text = Loc.F("Version {0}", typeof(App).Assembly.GetName().Version?.ToString(3));
+        AppIcon.Source = LoadAppIcon();
+    }
+
+    /// <summary>The largest frame of the app icon, for the About tab.</summary>
+    static ImageSource? LoadAppIcon()
+    {
+        try
+        {
+            using var s = Application.GetResourceStream(new Uri("pack://application:,,,/Assets/app.ico"))?.Stream;
+            if (s is null) return null;
+            var decoder = new IconBitmapDecoder(s, BitmapCreateOptions.None, BitmapCacheOption.OnLoad);
+            return decoder.Frames.OrderByDescending(f => f.PixelWidth).First();
+        }
+        catch { return null; }
+    }
+
+    void Link_Click(object sender, RoutedEventArgs e)
+    {
+        if (sender is FrameworkElement { Tag: string url })
+        {
+            try { System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(url) { UseShellExecute = true }); }
+            catch { /* no browser or Store app to open it */ }
+        }
     }
 
     void SelectZone(TimeZoneInfo tz)
