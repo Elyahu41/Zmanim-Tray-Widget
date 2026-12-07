@@ -33,6 +33,11 @@ public sealed record ZmanResult(ZmanDef Def, DateTimeOffset? Time);
 /// </summary>
 public sealed record KiddushLevanaInfo(bool IsOpen, DateTimeOffset Start, DateTimeOffset End, DateTimeOffset Molad, DateOnly? LastNight)
 {
+    /// <summary>When the start time comes after the moon has set: when it set. Null when the moon is up then.</summary>
+    public DateTimeOffset? MoonSetBeforeStart { get; init; }
+    /// <summary>With <see cref="MoonSetBeforeStart"/>: when the moon rises again after the start time.</summary>
+    public DateTimeOffset? MoonRiseAfterStart { get; init; }
+
     /// <summary>The moon's age in days at <paramref name="now"/> (0 = new moon, about 14.8 = full).</summary>
     public double MoonAge(DateTimeOffset now)
     {
@@ -228,7 +233,18 @@ public static class ZmanimService
             }
             if (start is not { } st || end is not { } en || now >= en) continue;
             var molad = st - TimeSpan.FromDays(seven ? 7 : 3);
-            return new KiddushLevanaInfo(now >= st, TimeZoneInfo.ConvertTime(st, tz), TimeZoneInfo.ConvertTime(en, tz), molad, night);
+            // Is the moon still up at the start time? If it has already set, the start can't be used that night.
+            DateTimeOffset? set = null, rise = null;
+            if (!MoonCalc.IsUp(st, loc.Latitude, loc.Longitude))
+            {
+                set = MoonCalc.LastSet(st, loc.Latitude, loc.Longitude) is { } ms ? TimeZoneInfo.ConvertTime(ms, tz) : null;
+                rise = MoonCalc.NextRise(st, loc.Latitude, loc.Longitude) is { } mr ? TimeZoneInfo.ConvertTime(mr, tz) : null;
+            }
+            return new KiddushLevanaInfo(now >= st, TimeZoneInfo.ConvertTime(st, tz), TimeZoneInfo.ConvertTime(en, tz), molad, night)
+            {
+                MoonSetBeforeStart = set,
+                MoonRiseAfterStart = rise,
+            };
         }
         return null;
     }

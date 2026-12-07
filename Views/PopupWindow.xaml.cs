@@ -287,10 +287,25 @@ public partial class PopupWindow : Window
         var main = !kl.IsOpen ? Loc.F("Kiddush Levana from {0}", FormatDateTime(kl.Start, s))
             : kl.LastNight is { } n ? Loc.F("Kiddush Levana through the night of {0}", FormatDate(n.ToDateTime(TimeOnly.MinValue)))
             : Loc.F("Kiddush Levana until {0}", endText);
-        LevanaText.Text = main + " · " + relative; // one line; the Viewbox shrinks it to fit
+        // One line; the Viewbox shrinks it to fit. If the moon has already set by the start time,
+        // say so in the accent colour, right after the time it applies to.
+        var moonSet = kl.IsOpen ? null : kl.MoonSetBeforeStart;
+        LevanaText.Inlines.Clear();
+        LevanaText.Inlines.Add(new System.Windows.Documents.Run(main));
+        if (moonSet is { } ms)
+            LevanaText.Inlines.Add(new System.Windows.Documents.Run(" " + Loc.F("(moon set {0})", TimeInText(ms, s)))
+            {
+                Foreground = (System.Windows.Media.Brush)FindResource("Accent"),
+            });
+        LevanaText.Inlines.Add(new System.Windows.Documents.Run(" · " + relative));
         LevanaText.Foreground = (System.Windows.Media.Brush)FindResource(kl.IsOpen ? "Accent" : "TextSecondary");
         LevanaText.FontWeight = kl.IsOpen ? FontWeights.SemiBold : FontWeights.Normal;
-        LevanaRow.ToolTip = Loc.F("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), endText)
+        var moonNote = moonSet is { } set
+            ? "\n" + (kl.MoonRiseAfterStart is { } rise
+                ? Loc.F("The moon has already set by then ({0}). It rises again at {1}.", TimeInText(set, s), FormatDateTime(rise, s))
+                : Loc.F("The moon has already set by then ({0}).", TimeInText(set, s)))
+            : "";
+        LevanaRow.ToolTip = Loc.F("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), endText) + moonNote
                             + "\n" + Loc.T(s.KiddushLevanaStart == KiddushLevanaStart.SevenDays ? "7 days after the molad" : "3 days after the molad")
                             + " · " + Loc.T(s.KiddushLevanaEnd switch
                             {
@@ -301,8 +316,18 @@ public partial class PopupWindow : Window
         MoonLit.Data = MoonGeometry(kl.MoonAge(now), 6);
     }
 
-    static string FormatDate(DateTime t) => t.ToString(Loc.IsHebrew ? "dddd, d בMMMM" : "ddd, MMM d", Loc.Culture);
-    static string FormatDate(DateTimeOffset t) => t.ToString(Loc.IsHebrew ? "dddd, d בMMMM" : "ddd, MMM d", Loc.Culture);
+    // Short dates for the Kiddush Levana line: "Sat, Dec 12" / "שבת, 12 בדצמבר" (without "יום", to keep the line short).
+    static string FormatDate(DateTime t) => Loc.IsHebrew
+        ? t.ToString("dddd, d בMMMM", Loc.Culture).Replace("יום ", "")
+        : t.ToString("ddd, MMM d", Loc.Culture);
+    static string FormatDate(DateTimeOffset t) => FormatDate(t.DateTime);
+
+    /// <summary>A time to put inside a sentence; in Hebrew, kept in order with left-to-right marks.</summary>
+    static string TimeInText(DateTimeOffset t, AppSettings s)
+    {
+        var time = ZmanimService.FormatTime(t, s).Replace(' ', ' ');
+        return Loc.IsHebrew ? $"‎{time.TrimStart('‎')}‎" : time;
+    }
 
     static string FormatDateTime(DateTimeOffset t, AppSettings s)
     {
