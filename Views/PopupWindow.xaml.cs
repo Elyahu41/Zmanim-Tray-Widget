@@ -284,9 +284,9 @@ public partial class PopupWindow : Window
         var endText = kl.LastNight is { } night
             ? Loc.F("the night of {0}", FormatDate(night.ToDateTime(TimeOnly.MinValue)))
             : FormatDateTime(kl.End, s);
-        var main = !kl.IsOpen ? Loc.F("Kiddush Levana from {0}", FormatDateTime(kl.Start, s))
-            : kl.LastNight is { } n ? Loc.F("Kiddush Levana through the night of {0}", FormatDate(n.ToDateTime(TimeOnly.MinValue)))
-            : Loc.F("Kiddush Levana until {0}", endText);
+        var main = !kl.IsOpen ? CalendarNames.Levana("Kiddush Levana from {0}", FormatDateTime(kl.Start, s))
+            : kl.LastNight is { } n ? CalendarNames.Levana("Kiddush Levana through the night of {0}", FormatDate(n.ToDateTime(TimeOnly.MinValue)))
+            : CalendarNames.Levana("Kiddush Levana until {0}", endText);
         // One line; the Viewbox shrinks it to fit. If the moon has already set by the start time,
         // say so in the accent colour, right after the time it applies to.
         var moonSet = kl.IsOpen ? null : kl.MoonSetBeforeStart;
@@ -305,7 +305,7 @@ public partial class PopupWindow : Window
                 ? Loc.F("The moon has already set by then ({0}). It rises again at {1}.", TimeInText(set, s), FormatDateTime(rise, s))
                 : Loc.F("The moon has already set by then ({0}).", TimeInText(set, s)))
             : "";
-        LevanaRow.ToolTip = Loc.F("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), endText) + moonNote
+        LevanaRow.ToolTip = CalendarNames.Levana("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), endText) + moonNote
                             + "\n" + Loc.T(s.KiddushLevanaStart == KiddushLevanaStart.SevenDays ? "7 days after the molad" : "3 days after the molad")
                             + " · " + Loc.T(s.KiddushLevanaEnd switch
                             {

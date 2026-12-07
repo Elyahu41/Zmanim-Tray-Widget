@@ -1,4 +1,4 @@
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 
 namespace ZmanimTray.Services;
 
@@ -30,7 +30,7 @@ public static class SephardiZmanNames
         ("Sunset", "Sheqi'a"),
         ("Sea Level", "Mishor"),
         ("Tchilas", "Teḥilat"),
-        ("Kidush Levana", "Birkat Ha'Levana"),
+        ("Kidush Levana", "Birkat Levana"),
         ("Moldos", "Moladot"),
         ("Teshuvos Vehanhagos", "Teshuvot Ve'Hanhagot"),
         ("Baal Hatanya", "Ba'al Ha'Tanya"),

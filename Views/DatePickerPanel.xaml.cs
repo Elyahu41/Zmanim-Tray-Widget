@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Media;
 using Kosher.Zmanim.HebrewCalendar;
@@ -18,8 +18,8 @@ public partial class DatePickerPanel : UserControl
     DateOnly _gregorianMonth;           // first day of the Gregorian month shown
     int _hebrewYear, _hebrewMonth;      // the Hebrew month shown
 
-    readonly HebrewDateFormatter _he = new() { IsHebrewFormat = true };
-    readonly HebrewDateFormatter _en = new();
+    static HebrewDateFormatter _he => CalendarNames.Hebrew;
+    static HebrewDateFormatter _en => CalendarNames.English;
 
     public event Action<DateOnly>? DateChosen;
     public event Action? Cancelled;

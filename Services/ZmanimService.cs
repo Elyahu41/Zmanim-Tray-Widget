@@ -263,10 +263,10 @@ public static class ZmanimService
     public static (string English, string Hebrew, string Extra) HebrewDate(DateOnly date, AppSettings s)
     {
         var jc = new JewishCalendar(date) { InIsrael = s.InIsrael };
-        var en = new HebrewDateFormatter();
-        var he = new HebrewDateFormatter { IsHebrewFormat = true };
+        var en = CalendarNames.English;
+        var he = CalendarNames.Hebrew;
 
-        var f = Loc.IsHebrew ? he : en; // holidays, omer and parsha in the UI language
+        var f = CalendarNames.ForUi; // holidays, omer and parsha in the UI language and name style
         var extras = new List<string>();
         void Add(string? x) { if (!string.IsNullOrWhiteSpace(x) && !extras.Contains(x)) extras.Add(x); }
         Add(f.FormatYomTov(jc));
@@ -277,7 +277,7 @@ public static class ZmanimService
         var shabbos = date.AddDays(((int)DayOfWeek.Saturday - (int)date.DayOfWeek + 7) % 7);
         var sjc = new JewishCalendar(shabbos) { InIsrael = s.InIsrael };
         var parsha = f.FormatParshah(sjc);
-        if (!string.IsNullOrWhiteSpace(parsha)) Add(Loc.F("Parshas {0}", parsha));
+        if (!string.IsNullOrWhiteSpace(parsha)) Add(CalendarNames.Parsha(parsha));
         Add(f.FormatSpecialParshah(sjc));
 
         return (en.Format(jc), he.Format(jc), string.Join(" · ", extras));
