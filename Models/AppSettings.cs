@@ -7,6 +7,8 @@ namespace ZmanimTray.Models;
 public enum LocationMode { Device, Chosen, Manual }
 public enum ThemeChoice { System, Light, Dark }
 public enum AppLanguage { System, English, Hebrew }
+/// <summary>When Kiddush Levana starts and ends, or Hidden to not show it.</summary>
+public enum KiddushLevanaOpinion { ThreeDaysToHalfway, SevenDaysToFifteen, Hidden }
 
 public sealed class LocationInfo
 {
@@ -46,26 +48,44 @@ public sealed class AppSettings
         "GetAlos16Point1Degrees",
         "GetMisheyakir10Point2Degrees",
         "GetSeaLevelSunrise",
-        "GetSofZmanShmaMGA16Point1Degrees",
         "GetSofZmanShmaMGA72Minutes",
         "GetSofZmanShmaGRA",
-        "GetSofZmanTfilaMGA72Minutes",
         "GetSofZmanTfilaGRA",
-        "GetSunTransit",
-        "GetMinchaGedolaGRA",
-        "GetPlagHaminchaGRA",
+        "GetMinchaGedolaGRAGreaterThan30",
         "GetSeaLevelSunset",
         "GetTzaisGeonim8Point5Degrees",
         "GetTzais72Minutes",
     ];
 
-    public static Dictionary<string, int> DefaultReminders() => new()
+    /// <summary>No reminders until the user turns one on.</summary>
+    public static Dictionary<string, int> DefaultReminders() => [];
+
+    // Defaults of version 1, so settings that were never changed can move to the new defaults.
+    static readonly string[] V1DefaultZmanim =
+    [
+        "GetAlos16Point1Degrees", "GetMisheyakir10Point2Degrees", "GetSeaLevelSunrise",
+        "GetSofZmanShmaMGA16Point1Degrees", "GetSofZmanShmaMGA72Minutes", "GetSofZmanShmaGRA",
+        "GetSofZmanTfilaMGA72Minutes", "GetSofZmanTfilaGRA", "GetSunTransit", "GetMinchaGedolaGRA",
+        "GetPlagHaminchaGRA", "GetSeaLevelSunset", "GetTzaisGeonim8Point5Degrees", "GetTzais72Minutes",
+    ];
+    static readonly string[] V1DefaultReminders =
+        ["GetSofZmanShmaMGA72Minutes", "GetSofZmanShmaGRA", "GetSofZmanTfilaGRA", "GetSeaLevelSunset"];
+
+    const int CurrentVersion = 2;
+    public int SettingsVersion { get; set; }
+
+    /// <summary>Moves settings saved by an older version to this one. Choices the user changed are kept.</summary>
+    public void Upgrade()
     {
-        ["GetSofZmanShmaMGA72Minutes"] = 15,
-        ["GetSofZmanShmaGRA"] = 15,
-        ["GetSofZmanTfilaGRA"] = 15,
-        ["GetSeaLevelSunset"] = 15,
-    };
+        if (SettingsVersion < 2)
+        {
+            if (VisibleZmanim.SequenceEqual(V1DefaultZmanim)) VisibleZmanim = [.. DefaultZmanim];
+            if (Reminders.Count == V1DefaultReminders.Length && V1DefaultReminders.All(Reminders.ContainsKey)
+                && Reminders.Values.All(m => m == 15))
+                Reminders = DefaultReminders();
+        }
+        SettingsVersion = CurrentVersion;
+    }
 
     // Location
     public LocationMode LocationMode { get; set; } = LocationMode.Device;
@@ -95,6 +115,7 @@ public sealed class AppSettings
     public bool UseElevation { get; set; }
     public bool UseAstronomicalChatzos { get; set; } = true;
     public double CandleLightingOffset { get; set; } = 18;
+    public KiddushLevanaOpinion KiddushLevana { get; set; } = KiddushLevanaOpinion.ThreeDaysToHalfway;
 
     public AppSettings Clone()
     {
@@ -118,13 +139,16 @@ public static class SettingsStore
 
     public static AppSettings Load()
     {
+        AppSettings? s = null;
         try
         {
             if (File.Exists(FilePath))
-                return JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), Options) ?? new AppSettings();
+                s = JsonSerializer.Deserialize<AppSettings>(File.ReadAllText(FilePath), Options);
         }
         catch { /* corrupt file: fall back to defaults */ }
-        return new AppSettings();
+        s ??= new AppSettings();
+        s.Upgrade();
+        return s;
     }
 
     public static void Save(AppSettings settings)

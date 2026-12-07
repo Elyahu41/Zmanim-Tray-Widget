@@ -104,6 +104,13 @@ public static class Loc
         ["in {0}m {1:00}s"] = "בעוד {0}:{1:00} דק'",
         ["in {0}s"] = "בעוד {0} שנ'",
         ["Parshas {0}"] = "פרשת {0}",
+        ["Kiddush Levana from {0}"] = "קידוש לבנה החל מ{0}",
+        ["Kiddush Levana until {0}"] = "קידוש לבנה עד {0}",
+        ["in {0} days"] = "בעוד {0} ימים",
+        ["{0} days left"] = "נותרו {0} ימים",
+        ["Kiddush Levana this month: from {0} until {1}."] = "קידוש לבנה החודש: מ{0} עד {1}.",
+        ["3 days after the molad, until halfway to the next molad"] = "3 ימים אחרי המולד, עד חצי הזמן שבין מולד למולד",
+        ["7 days after the molad, until 15 days after it"] = "7 ימים אחרי המולד, עד 15 יום אחריו",
 
         // ---- App / tray / notifications ----
         ["Zmanim"] = "זמנים",
@@ -217,6 +224,10 @@ public static class Loc
             "חישוב חצות היום לפי מעבר השמש בנקודה הגבוהה ביותר, במקום אמצע הזמן שבין הזריחה לשקיעה.",
         ["Candle lighting"] = "הדלקת נרות",
         ["minutes before sunset"] = "דקות לפני השקיעה",
+        ["Kiddush Levana"] = "קידוש לבנה",
+        ["Shown under the date: when it can next be said, or until when it can still be said."] =
+            "מוצג מתחת לתאריך: מתי אפשר לומר אותו בפעם הבאה, או עד מתי עוד אפשר.",
+        ["Don't show"] = "לא להציג",
         ["About"] = "אודות",
         ["Zmanim for Windows · calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav."] =
             "זמנים ל-Windows · החישובים של Kosher.Zmanim {0} ({1} זמנים זמינים). הזמנים מחושבים ואינם פסק הלכה; התייעצו עם הרב.",

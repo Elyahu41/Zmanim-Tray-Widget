@@ -125,6 +125,8 @@ public partial class SettingsWindow : Window
         UseElevation.IsChecked = _s.UseElevation;
         AstroChatzos.IsChecked = _s.UseAstronomicalChatzos;
         CandleOffset.Text = _s.CandleLightingOffset.ToString(CultureInfo.InvariantCulture);
+        KiddushLevanaBox.SelectedValue = _s.KiddushLevana.ToString();
+        if (KiddushLevanaBox.SelectedIndex < 0) KiddushLevanaBox.SelectedIndex = 0;
         var libVersion = typeof(Kosher.Zmanim.ComprehensiveZmanimCalendar).Assembly.GetName().Version;
         AboutText.Text = Loc.F("Zmanim for Windows · calculations by Kosher.Zmanim {0} ({1} zmanim available). Zmanim are calculated, not a psak; check with your rav.",
             libVersion?.ToString(3), ZmanCatalog.All.Count);
@@ -406,6 +408,7 @@ public partial class SettingsWindow : Window
         _s.Calculator = CalculatorBox.SelectedValue as string ?? "NOAA";
         _s.UseElevation = UseElevation.IsChecked == true;
         _s.UseAstronomicalChatzos = AstroChatzos.IsChecked == true;
+        if (Enum.TryParse<KiddushLevanaOpinion>(KiddushLevanaBox.SelectedValue as string, out var kl)) _s.KiddushLevana = kl;
         if (double.TryParse(CandleOffset.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var co) && co is >= 0 and <= 120)
             _s.CandleLightingOffset = co;
 

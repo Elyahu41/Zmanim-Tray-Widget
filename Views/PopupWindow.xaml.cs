@@ -41,7 +41,11 @@ public partial class PopupWindow : Window
         }
         App.Current.DataChanged += () => { if (IsVisible) Render(); };
         Deactivated += (_, _) => HidePopup();
-        _secondTimer.Tick += (_, _) => UpdateCountdown();
+        _secondTimer.Tick += (_, _) =>
+        {
+            UpdateCountdown();
+            if (App.Current.Location is { } l) RenderKiddushLevana(l, App.Current.Settings);
+        };
         IsVisibleChanged += (_, _) => { if (IsVisible) _secondTimer.Start(); else _secondTimer.Stop(); };
         PreviewKeyDown += (_, e) =>
         {
@@ -156,6 +160,7 @@ public partial class PopupWindow : Window
 
         if (loc is null)
         {
+            LevanaRow.Visibility = Visibility.Collapsed;
             LocationText.Text = Loc.T(s.LocationMode == LocationMode.Device ? "Locating…" : "Choose a location");
             ZmanimList.ItemsSource = null;
             _nextTime = null;
@@ -164,6 +169,7 @@ public partial class PopupWindow : Window
             return;
         }
 
+        RenderKiddushLevana(loc, s);
         EmptyText.Visibility = Visibility.Collapsed;
         LocationText.Text = loc.DisplayName;
         LocationButton.ToolTip = s.LocationMode switch
@@ -210,6 +216,61 @@ public partial class PopupWindow : Window
             _nextTime = null;
             NextCard.Visibility = Visibility.Collapsed;
         }
+    }
+
+    /// <summary>
+    /// One line under the date: when Kiddush Levana can next be said ("from …"), or, while it can be said,
+    /// until when ("until …", in the accent colour). It is about now, so it only shows on today.
+    /// </summary>
+    void RenderKiddushLevana(LocationInfo loc, AppSettings s)
+    {
+        var now = DateTimeOffset.Now;
+        var kl = _dayOffset == 0 ? ZmanimService.NextKiddushLevana(loc, s, now) : null;
+        if (kl is null) { LevanaRow.Visibility = Visibility.Collapsed; return; }
+        LevanaRow.Visibility = Visibility.Visible;
+
+        var when = kl.IsOpen ? kl.End : kl.Start;
+        var left = when - now;
+        var relative = left.TotalDays >= 2
+            ? Loc.F(kl.IsOpen ? "{0} days left" : "in {0} days", (int)Math.Floor(left.TotalDays))
+            : ZmanimService.FormatCountdown(left);
+        LevanaText.Text = Loc.F(kl.IsOpen ? "Kiddush Levana until {0}" : "Kiddush Levana from {0}", FormatDateTime(when, s))
+                          + " · " + relative;
+        LevanaText.Foreground = (System.Windows.Media.Brush)FindResource(kl.IsOpen ? "Accent" : "TextSecondary");
+        LevanaText.FontWeight = kl.IsOpen ? FontWeights.SemiBold : FontWeights.Normal;
+        LevanaRow.ToolTip = Loc.F("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), FormatDateTime(kl.End, s))
+                            + "\n" + Loc.T(s.KiddushLevana == KiddushLevanaOpinion.SevenDaysToFifteen
+                                ? "7 days after the molad, until 15 days after it"
+                                : "3 days after the molad, until halfway to the next molad");
+        MoonLit.Data = MoonGeometry(kl.MoonAge(now), 6);
+    }
+
+    static string FormatDateTime(DateTimeOffset t, AppSettings s)
+    {
+        var date = t.ToString(Loc.IsHebrew ? "dddd, d בMMMM" : "ddd, MMM d", Loc.Culture);
+        var time = ZmanimService.FormatTime(t, s);
+        // In a Hebrew sentence, embed the time as left-to-right so "3:50 AM" stays in one piece.
+        return Loc.IsHebrew ? $"{date}, ‪{time.TrimStart('‎')}‬" : $"{date}, {time}";
+    }
+
+    /// <summary>The lit part of the moon at this age, as seen from the northern hemisphere (waxing on the right).</summary>
+    static System.Windows.Media.Geometry MoonGeometry(double age, double r)
+    {
+        const double month = 29.530594;
+        var phase = age / month;                       // 0 new, 0.5 full
+        var c = new Point(r, r);
+        var terminator = new System.Windows.Media.EllipseGeometry(c, r * Math.Abs(Math.Cos(phase * 2 * Math.PI)), r);
+        bool waxing = phase < 0.5;
+        bool crescent = phase < 0.25 || phase > 0.75;
+        // Half disk on the lit side.
+        var half = new System.Windows.Media.PathGeometry();
+        var fig = new System.Windows.Media.PathFigure { StartPoint = new Point(r, 0), IsClosed = true };
+        fig.Segments.Add(new System.Windows.Media.ArcSegment(new Point(r, 2 * r), new Size(r, r), 0, false,
+            waxing ? System.Windows.Media.SweepDirection.Clockwise : System.Windows.Media.SweepDirection.Counterclockwise, true));
+        half.Figures.Add(fig);
+        return new System.Windows.Media.CombinedGeometry(
+            crescent ? System.Windows.Media.GeometryCombineMode.Exclude : System.Windows.Media.GeometryCombineMode.Union,
+            half, terminator);
     }
 
     void UpdateCountdown()

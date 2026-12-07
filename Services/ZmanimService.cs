@@ -15,6 +15,17 @@ public sealed record ZmanDef(string Id, string EnglishName, MethodInfo Method, s
 
 public sealed record ZmanResult(ZmanDef Def, DateTimeOffset? Time);
 
+/// <summary>A month's Kiddush Levana window. <see cref="IsOpen"/>: it can be said now, until <see cref="End"/>.</summary>
+public sealed record KiddushLevanaInfo(bool IsOpen, DateTimeOffset Start, DateTimeOffset End, DateTimeOffset Molad)
+{
+    /// <summary>The moon's age in days at <paramref name="now"/> (0 = new moon, about 14.8 = full).</summary>
+    public double MoonAge(DateTimeOffset now)
+    {
+        const double month = 29.530594;
+        return (((now - Molad).TotalDays % month) + month) % month;
+    }
+}
+
 /// <summary>
 /// Every zman the ComprehensiveZmanimCalendar class offers: each public, parameterless
 /// method that returns a time, including the ones it inherits.
@@ -166,6 +177,30 @@ public static class ZmanimService
         var totalMinutes = (int)Math.Ceiling(span.TotalMinutes);
         int h = totalMinutes / 60, m = totalMinutes % 60;
         return h > 0 ? Loc.F("in {0}h {1}m", h, m) : Loc.F("in {0} min", m);
+    }
+
+    /// <summary>
+    /// The next Kiddush Levana moment from <paramref name="now"/>: the start of this month's window if it hasn't
+    /// begun, its end while it is open, or next month's start once it has closed. Null when hidden in settings.
+    /// </summary>
+    public static KiddushLevanaInfo? NextKiddushLevana(LocationInfo loc, AppSettings s, DateTimeOffset now)
+    {
+        if (s.KiddushLevana == KiddushLevanaOpinion.Hidden) return null;
+        bool seven = s.KiddushLevana == KiddushLevanaOpinion.SevenDaysToFifteen;
+        var tz = loc.GetTimeZone();
+        var day = DateOnly.FromDateTime(TimeZoneInfo.ConvertTime(now, tz).DateTime);
+        // Each Hebrew month gives its own window. Stepping 20 days at a time reaches the next month
+        // within three steps without skipping one.
+        for (int i = 0; i < 3; i++, day = day.AddDays(20))
+        {
+            var jc = new JewishCalendar(day);
+            var start = seven ? jc.GetTchilasZmanKidushLevana7Days() : jc.GetTchilasZmanKidushLevana3Days();
+            var end = seven ? jc.GetSofZmanKidushLevana15Days() : jc.GetSofZmanKidushLevanaBetweenMoldos();
+            if (start is not { } st || end is not { } en || now >= en) continue;
+            var molad = st - TimeSpan.FromDays(seven ? 7 : 3);
+            return new KiddushLevanaInfo(now >= st, TimeZoneInfo.ConvertTime(st, tz), TimeZoneInfo.ConvertTime(en, tz), molad);
+        }
+        return null;
     }
 
     public static (string English, string Hebrew, string Extra) HebrewDate(DateOnly date, AppSettings s)

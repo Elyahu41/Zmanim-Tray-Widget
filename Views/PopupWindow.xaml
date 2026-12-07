@@ -43,6 +43,19 @@
                         </StackPanel>
                         <TextBlock x:Name="ExtraInfo" FontSize="12" Foreground="{DynamicResource TextSecondary}" Margin="0,2,0,0"
                                    TextWrapping="Wrap" Text="Parshas Vayishlach"/>
+                        <!-- Upcoming Kiddush Levana, with the moon's current phase -->
+                        <Grid x:Name="LevanaRow" Margin="0,4,0,0" Background="Transparent">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="Auto"/>
+                                <ColumnDefinition Width="*"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid Width="12" Height="12" VerticalAlignment="Top" Margin="0,2,0,0" FlowDirection="LeftToRight">
+                                <Ellipse Fill="{DynamicResource TextSecondary}" Opacity="0.22"/>
+                                <Path x:Name="MoonLit" Fill="{DynamicResource Accent}"/>
+                            </Grid>
+                            <TextBlock x:Name="LevanaText" Grid.Column="1" Margin="6,0,0,0" FontSize="12" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource TextSecondary}" Text="Kiddush Levana from Thu, Dec 10, 6:42 PM"/>
+                        </Grid>
                         <Button x:Name="LocationButton" Style="{StaticResource LinkButton}" Margin="-4,6,0,0"
                                 HorizontalAlignment="Left" Click="LocationButton_Click" ToolTip="Change location">
                             <StackPanel Orientation="Horizontal">

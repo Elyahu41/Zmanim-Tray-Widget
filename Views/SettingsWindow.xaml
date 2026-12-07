@@ -344,6 +344,17 @@
                         </Border>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Kiddush Levana"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="Shown under the date: when it can next be said, or until when it can still be said." Margin="0,0,0,8"/>
+                                <ComboBox x:Name="KiddushLevanaBox" Width="380" HorizontalAlignment="Left" SelectedValuePath="Tag">
+                                    <ComboBoxItem Tag="ThreeDaysToHalfway" Content="3 days after the molad, until halfway to the next molad"/>
+                                    <ComboBoxItem Tag="SevenDaysToFifteen" Content="7 days after the molad, until 15 days after it"/>
+                                    <ComboBoxItem Tag="Hidden" Content="Don't show"/>
+                                </ComboBox>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitle}" Text="About"/>
                                 <TextBlock x:Name="AboutText" Style="{StaticResource Hint}"/>
                             </StackPanel>
