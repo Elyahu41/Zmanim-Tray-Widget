@@ -106,12 +106,12 @@ public partial class SettingsWindow : Window
         text.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
         var title = new TextBlock { Text = row.Name, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8), MaxWidth = 400, TextWrapping = TextWrapping.Wrap };
         title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+        // A popup inherits from its target, the ⓘ button, whose font is the icon font.
+        text.FontFamily = title.FontFamily = (FontFamily)FindResource("UiFont");
+        title.FontSize = 13;
         var card = new Border
         {
             Style = (Style)FindResource("Card"),
-            // A popup inherits from its target, the ⓘ button, whose font is the icon font.
-            FontFamily = (FontFamily)FindResource("UiFont"),
-            FontSize = 13,
             Margin = new Thickness(0, 4, 0, 0),
             FlowDirection = FlowDirection,
             Child = new ScrollViewer
