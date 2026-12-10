@@ -82,7 +82,9 @@ public static partial class ZmanCatalog
             .Where(m => m.Name.StartsWith("Get", StringComparison.Ordinal)
                         && m.GetParameters().Length == 0
                         && m.ReturnType == typeof(DateTimeOffset?)
-                        && !Excluded.Contains(m.Name))
+                        && !Excluded.Contains(m.Name)
+                        // The Kiddush Levana line under the date covers these, with the moon's phase.
+                        && !m.Name.Contains("KidushLevana", StringComparison.Ordinal))
             .GroupBy(m => m.Name)
             .Select(g => g.First())
             .Select(m => new ZmanDef(m.Name, PrettyName(m.Name),
@@ -167,11 +169,15 @@ public static class ZmanimService
         return list;
     }
 
+    /// <summary>Zmanim of certain days only (Erev Pesach, the molad): no time means not today, not "N/A".</summary>
+    public static bool IsOccasional(ZmanDef z) => z.Id.Contains("Chametz", StringComparison.Ordinal) || z.Id == "GetZmanMolad";
+
     /// <summary>The zmanim the user chose to show, sorted by time.</summary>
     public static List<ZmanResult> ComputeVisible(DateOnly date, LocationInfo loc, AppSettings s)
     {
         var defs = s.VisibleZmanim.Where(ZmanCatalog.ById.ContainsKey).Select(id => ZmanCatalog.ById[id]);
         return Compute(date, loc, s, defs)
+            .Where(r => r.Time is not null || !IsOccasional(r.Def))
             .OrderBy(r => r.Time.HasValue ? 0 : 1)
             .ThenBy(r => r.Time)
             .ToList();

@@ -33,7 +33,7 @@ $xml = [xml](Get-Content $xmlPath.FullName -Raw -Encoding UTF8)
 
 # Parameterless Get* methods of the calendar classes, as listed in Settings (ZmanCatalog).
 # shortcut: the XML has no return types, so the few that aren't zmanim are skipped by name; update this if the library adds more.
-$notZmanim = '^Get(ShaahZmanis|TemporalHour|HashCode|AdjustedLocalDate|Midnight|Sunrise(BaalHatanya|BasedOnElevationSetting)$|Sunset(BaalHatanya|BasedOnElevationSetting)$)'
+$notZmanim = '^Get(\w*KidushLevana|ShaahZmanis|TemporalHour|HashCode|AdjustedLocalDate|Midnight|Sunrise(BaalHatanya|BasedOnElevationSetting)$|Sunset(BaalHatanya|BasedOnElevationSetting)$)'
 $sha = [Security.Cryptography.SHA256]::Create()
 $current = @{}
 foreach ($m in $xml.doc.members.member) {

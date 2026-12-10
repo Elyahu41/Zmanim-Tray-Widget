@@ -391,14 +391,6 @@
   "en": "The latest time to burn chametz on Erev Pesach according to the Magen Avraham, with the day from 72 halachic minutes (minutes zmaniyos) before sunrise to 72 halachic minutes after sunset. It is 5 halachic hours (shaos zmaniyos) of this day after dawn.\n\nShown only on Erev Pesach.",
   "he": "סוף זמן ביעור חמץ בערב פסח לפי המגן אברהם, כשהיום הוא מ־72 דקות זמניות לפני הנץ החמה עד 72 דקות זמניות אחרי השקיעה. הזמן הוא 5 שעות זמניות של יום זה אחרי עלות השחר.\n\nמוצג רק בערב פסח."
  },
- "GetSofZmanKidushLevana15Days": {
-  "en": "The latest time for Kiddush Levana, 15 days after the molad. This is the opinion of the Shulchan Aruch (Orach Chaim 426). Some hold that the Rema, who brings the Maharil's opinion of halfway between one molad and the next, holds that the Mechaber agrees with it. Also see the Aruch Hashulchan, and for more details Rabbi Dovid Heber's very detailed write-up in Shaarei Zmanim, Siman Daled (chapter 4).\n\nThis time is shown even when it falls during the day. It appears only on the day it occurs.",
-  "he": "סוף זמן קידוש לבנה, 15 ימים אחרי המולד. זוהי שיטת השולחן ערוך (אורח חיים תכ״ו). יש סוברים שהרמ״א, שמביא את שיטת המהרי״ל של חצי הזמן בין מולד למולד, סובר שהמחבר מסכים לה. ראה גם ערוך השולחן, ולפרטים נוספים את הבירור המפורט מאוד של הרב דוד העבער בספר שערי זמנים, סימן ד׳.\n\nהזמן מוצג גם כשהוא חל ביום. הוא מופיע רק ביום שבו הוא חל."
- },
- "GetSofZmanKidushLevanaBetweenMoldos": {
-  "en": "The latest time for Kiddush Levana according to the Maharil: halfway between one molad and the next. Half of the 29 days, 12 hours and 793 chalakim between moladim, which is 14 days, 18 hours, 22 minutes, 1 second and 666 milliseconds, is added to the month's molad.\n\nThis time is shown even when it falls during the day. It appears only on the day it occurs.",
-  "he": "סוף זמן קידוש לבנה לפי המהרי״ל: חצי הזמן בין מולד למולד. מחצית מ־29 ימים, 12 שעות ו־793 חלקים שבין מולד למולד, כלומר 14 ימים, 18 שעות, 22 דקות, שנייה אחת ו־666 אלפיות השנייה, מתווספת למולד החודש.\n\nהזמן מוצג גם כשהוא חל ביום. הוא מופיע רק ביום שבו הוא חל."
- },
  "GetSofZmanShma3HoursBeforeChatzos": {
   "en": "The latest time for Krias Shema in the morning, calculated as 3 clock hours (not halachic hours) before chatzos. It is usually known as one of the \"Komarno\" zmanim, after Rav Yitzchak Eizik of Komarno, who supported this calculation, but it is much older. It is the opinion of the Shach in the Nekudas Hakesef (Yoreh Deah 184) and of Rav Moshe Lifshitz in his commentary Lechem Mishneh on Brachos 1:2. About 100 years later it is brought by the Yaavetz (in his siddur, Mor Uktziah Orach Chaim 1, Lechem Shamayim, Brachos 1:2 and She'elos Yaavetz vol. 1 no. 40), by Rav Yitzchak Eizik of Komarno in the Ma'aseh Oreg on Mishnayos Brachos 11:2, the Shevus Yaakov, the Chasan Sofer and others. See Yisrael Vehazmanim vol. 1, 7:3, pages 55–62.\n\nChatzos here follows the \"Astronomical chatzos\" setting. If this time is before sunrise (on short winter days), no time is shown.",
   "he": "סוף זמן קריאת שמע בבוקר, המחושב כ־3 שעות שעון (ולא שעות זמניות) לפני חצות. הוא ידוע בדרך כלל כאחד מזמני \"קאמארנא\", על שם רבי יצחק אייזיק מקאמארנא שתמך בחישוב זה, אבל הוא קדום בהרבה. זוהי שיטת הש״ך בנקודות הכסף (יורה דעה קפ״ד) ורבי משה ליפשיץ בפירושו לחם משנה על ברכות א׳, ב׳. כמאה שנה אחר כך מביא אותו היעב״ץ (בסידורו, מור וקציעה אורח חיים א׳, לחם שמים ברכות א׳, ב׳ ושאילת יעב״ץ ח״א סי׳ מ׳), רבי יצחק אייזיק מקאמארנא במעשה אורג על משניות ברכות י״א, ב׳, השבות יעקב, החתן סופר ועוד. ראה ישראל והזמנים ח״א ז׳, ג׳, עמ׳ 55–62.\n\nחצות כאן הולך לפי ההגדרה \"חצות אסטרונומי\". אם זמן זה יוצא לפני הנץ החמה (בימי חורף קצרים), לא יוצג זמן."
@@ -558,14 +550,6 @@
  "GetSunset": {
   "en": "Sunset adjusted for the location's elevation: from a higher place, the sun is seen later. The calculation adds about 50/60 of a degree to the sun's position: 34 arcminutes for the bending of light in the atmosphere (refraction) and 16 arcminutes for the sun's radius, since sunset is when the top edge of the sun disappears.",
   "he": "השקיעה המותאמת לגובה המקום: ממקום גבוה יותר רואים את השמש מאוחר יותר. החישוב מוסיף כ־50/60 מעלה למיקום השמש: 34 דקות קשת עבור שבירת האור באטמוספרה (רפרקציה) ו־16 דקות קשת עבור רדיוס השמש, כי השקיעה היא כשהקצה העליון של השמש נעלם."
- },
- "GetTchilasZmanKidushLevana3Days": {
-  "en": "The earliest time for Kiddush Levana according to Rabbeinu Yonah: 3 days after the molad. This time is shown even when it falls during the day, when Kiddush Levana cannot be said. It appears only on the day it occurs.",
-  "he": "תחילת זמן קידוש לבנה לפי רבנו יונה: 3 ימים אחרי המולד. הזמן מוצג גם כשהוא חל ביום, כשאי אפשר לומר קידוש לבנה. הוא מופיע רק ביום שבו הוא חל."
- },
- "GetTchilasZmanKidushLevana7Days": {
-  "en": "The earliest time for Kiddush Levana according to the opinions that it should not be said until 7 days after the molad. This time is shown even when it falls during the day, when Kiddush Levana cannot be said. It appears only on the day it occurs.",
-  "he": "תחילת זמן קידוש לבנה לפי השיטות שאין לומר אותו עד 7 ימים אחרי המולד. הזמן מוצג גם כשהוא חל ביום, כשאי אפשר לומר קידוש לבנה. הוא מופיע רק ביום שבו הוא חל."
  },
  "GetTzais120Minutes": {
   "en": "Nightfall (tzais) calculated as a fixed 120 minutes after sunset. This follows Rav Chaim Na'eh's calculation that a mil according to the Rambam takes 2/5 of an hour (24 minutes), and the opinion of Ula that tzais is 5 mil after sunset: 5 × 24 = 120 minutes. {GetTzais26Degrees} is the sun-position version of this time. This is long after the sun reaches 18° below the horizon, the point of full darkness.\n\nUses sea-level or elevation-adjusted sunset, depending on the \"Use elevation\" setting.\n\nLechumra only: this is a very late time. Use it only as a stringency, such as delaying the start of mitzvos of the night. Using it lekula can lead to chillul Shabbos.",
