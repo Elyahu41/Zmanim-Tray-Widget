@@ -18,7 +18,7 @@ Windows 10 (1809) or later, 64-bit. Two forms:
 ## Features
 
 - **Tray popup:** Gregorian and Hebrew dates, the parsha or holiday, and the location. A "Next" card shows a countdown, and past zmanim are dimmed. Use ‹ › (or the arrow keys) to move between days, or the calendar button to jump to any date by the Gregorian or the Hebrew calendar. Esc closes it.
-- **Choose your zmanim:** pick from every zman `ComprehensiveZmanimCalendar` offers (170+), including sunrise and sunset. Zmanim that the library marks for stringent use only carry a "Lechumra only" note. The default list:
+- **Choose your zmanim:** pick from every zman `ComprehensiveZmanimCalendar` offers (170+), including sunrise and sunset. Zmanim that the library marks for stringent use only carry a "Lechumra only" note. The ⓘ beside each name explains the zman in plain English or Hebrew: what it is, the opinion behind it, and its sources (rewritten from the KosherJava documentation; `check-zman-info.ps1` lists the ones to revisit when the library's docs change). The default list:
   Alos 16.1°, Misheyakir 10.2°, Sunrise (Sea Level), Sof Zman Shma MG"A 72 Minutes, Sof Zman Shma GR"A, Sof Zman Tfila GR"A, Mincha Gedola GR"A (At Least 30 Min), Sunset (Sea Level), Tzais Geonim 8.5°, Tzais 72 Minutes.
 - **Sephardi names:** Settings › General › Zman names switches to Sephardi forms (Sof Zeman Shema, Sheqi'a, Tzet), in English and in Hebrew.
 - **Kiddush Levana:** under the date, when it can next be said, or until when it can still be said, with the moon's phase. The start (3 or 7 days after the molad) and the end (halfway to the next molad, 15 days, or the whole night of the 15th per Rabbi Ovadia Yosef) are set separately.
