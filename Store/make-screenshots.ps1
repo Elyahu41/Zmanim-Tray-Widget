@@ -149,5 +149,5 @@ New-Shot -Name '6-hebrew.png' -Image 'popup-he.png' -ImageLeft -Label 'עברי�
     -Title 'Fully in Hebrew too' `
     -Subtitle 'When Windows is in Hebrew, the whole app is in Hebrew and right to left, including every zman name.'
 
-Remove-Item $exeDir, $raw -Recurse -Force -ErrorAction SilentlyContinue
+Remove-Item $exeDir -Recurse -Force -ErrorAction SilentlyContinue
 Write-Host "Done: $outDir"
