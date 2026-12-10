@@ -109,6 +109,9 @@ public partial class SettingsWindow : Window
         var card = new Border
         {
             Style = (Style)FindResource("Card"),
+            // A popup inherits from its target, the ⓘ button, whose font is the icon font.
+            FontFamily = (FontFamily)FindResource("UiFont"),
+            FontSize = 13,
             Margin = new Thickness(0, 4, 0, 0),
             FlowDirection = FlowDirection,
             Child = new ScrollViewer

@@ -69,7 +69,9 @@ static class Snapshot
             var card = settings.InfoCard(infoRow);
             card.Width = 440;
             var host = new Window { Content = card, SizeToContent = SizeToContent.Height, Width = 440, Left = -5000, Top = -5000,
-                                    ShowActivated = false, WindowStyle = WindowStyle.None, FlowDirection = settings.FlowDirection };
+                                    ShowActivated = false, WindowStyle = WindowStyle.None, FlowDirection = settings.FlowDirection,
+                                    // the real popup inherits the ⓘ button's icon font; the card must override it
+                                    FontFamily = (FontFamily)settings.FindResource("IconFont") };
             host.Show();
             Save(card, Path.Combine(folder, $"settings-info{suffix}.png"));
             host.Close();
