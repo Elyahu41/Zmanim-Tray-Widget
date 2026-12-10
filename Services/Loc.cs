@@ -247,6 +247,7 @@ public static class Loc
         ["minutes before sunset"] = "דקות לפני השקיעה",
         ["Kiddush Levana"] = "קידוש לבנה",
         ["Daf Yomi"] = "דף יומי",
+        ["About {0}"] = "הסבר על {0}",
         ["Daf Yomi: {0}"] = "דף יומי: {0}",
         ["The day's daf in the Daf Yomi Bavli cycle."] = "הדף של היום במחזור הדף היומי בבבלי.",
         ["Show under the date"] = "הצגה מתחת לתאריך",

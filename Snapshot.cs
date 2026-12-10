@@ -63,6 +63,17 @@ static class Snapshot
             Save((FrameworkElement)settings.Content, Path.Combine(folder, $"settings-{tab.ToLowerInvariant()}{suffix}.png"),
                 settings.Background);
         }
+        // The ⓘ explanation of the first listed zman, as its popup shows it.
+        if (settings.ZmanimList.Items.OfType<ZmanSettingRow>().FirstOrDefault(r => r.Info is not null) is { } infoRow)
+        {
+            var card = settings.InfoCard(infoRow);
+            card.Width = 440;
+            var host = new Window { Content = card, SizeToContent = SizeToContent.Height, Width = 440, Left = -5000, Top = -5000,
+                                    ShowActivated = false, WindowStyle = WindowStyle.None, FlowDirection = settings.FlowDirection };
+            host.Show();
+            Save(card, Path.Combine(folder, $"settings-info{suffix}.png"));
+            host.Close();
+        }
         settings.Close();
         app.Shutdown();
     }

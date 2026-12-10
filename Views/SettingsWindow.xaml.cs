@@ -23,6 +23,11 @@ public sealed class ZmanSettingRow : INotifyPropertyChanged
     public string MinLabel => Loc.T("min");
     public string MinutesTip => Loc.T("Minutes before");
     public Visibility CautionVisibility => Def.Caution is null ? Visibility.Collapsed : Visibility.Visible;
+    public string? Info => ZmanInfo.For(Def.Id);
+    /// <summary>The first paragraph, for the hover tooltip; a click shows all of it.</summary>
+    public string? InfoSummary => Info?.Split("\n\n")[0];
+    public string InfoLabel => Loc.F("About {0}", Name);
+    public Visibility InfoVisibility => Info is null ? Visibility.Collapsed : Visibility.Visible;
 
     bool _show, _remind;
     string _minutes = "15";
@@ -75,6 +80,48 @@ public partial class SettingsWindow : Window
     // ================= Load =================
 
     /// <summary>A few names in the chosen style, e.g. "Sof Zeman Shema GR"A · Sheqi'a (Mishor) · Tzet Geonim 8.5°".</summary>
+    /// <summary>Shows a zman's full explanation under its ⓘ button until the next click elsewhere.</summary>
+    void Info_Click(object sender, RoutedEventArgs e)
+    {
+        var button = (Button)sender;
+        if (button.DataContext is not ZmanSettingRow { Info: not null } row) return;
+        var card = InfoCard(row);
+        var popup = new System.Windows.Controls.Primitives.Popup
+        {
+            PlacementTarget = button,
+            Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom,
+            StaysOpen = false,
+            AllowsTransparency = true,
+            Child = card,
+        };
+        card.KeyDown += (_, k) => { if (k.Key == Key.Escape) popup.IsOpen = false; };
+        popup.Opened += (_, _) => card.Focus();
+        popup.IsOpen = true;
+    }
+
+    /// <summary>The card with a zman's name and full explanation (also used by Snapshot).</summary>
+    internal Border InfoCard(ZmanSettingRow row)
+    {
+        var text = new TextBlock { Text = row.Info, TextWrapping = TextWrapping.Wrap, MaxWidth = 400, FontSize = 13 };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+        var title = new TextBlock { Text = row.Name, FontWeight = FontWeights.SemiBold, Margin = new Thickness(0, 0, 0, 8), MaxWidth = 400, TextWrapping = TextWrapping.Wrap };
+        title.SetResourceReference(TextBlock.ForegroundProperty, "TextPrimary");
+        var card = new Border
+        {
+            Style = (Style)FindResource("Card"),
+            Margin = new Thickness(0, 4, 0, 0),
+            FlowDirection = FlowDirection,
+            Child = new ScrollViewer
+            {
+                MaxHeight = 360,
+                VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                Content = new StackPanel { Children = { title, text } },
+            },
+            Focusable = true,
+        };
+        return card;
+    }
+
     void UpdateNamesExample()
     {
         bool sephardi = NamesSephardi.IsChecked == true;

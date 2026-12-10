@@ -75,7 +75,18 @@
                                         </Grid.ColumnDefinitions>
                                         <CheckBox IsChecked="{Binding Show}" VerticalAlignment="Center">
                                             <StackPanel>
-                                                <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}"/></Viewbox>
+                                                <Grid HorizontalAlignment="Left">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Viewbox Stretch="Uniform" StretchDirection="DownOnly" HorizontalAlignment="Left" VerticalAlignment="Center"><TextBlock Text="{Binding Name}" Foreground="{DynamicResource TextPrimary}"/></Viewbox>
+                                                    <!-- Hover: first paragraph; click: the whole explanation -->
+                                                    <Button Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE946;" FontSize="12"
+                                                            Width="22" Height="22" Margin="4,0,0,0" Click="Info_Click"
+                                                            ToolTip="{Binding InfoSummary}" AutomationProperties.Name="{Binding InfoLabel}"
+                                                            Visibility="{Binding InfoVisibility}"/>
+                                                </Grid>
                                                 <TextBlock Text="{Binding Caution}" FontSize="11" Foreground="{DynamicResource TextSecondary}"
                                                            TextTrimming="CharacterEllipsis" ToolTip="{Binding CautionFull}"
                                                            Visibility="{Binding CautionVisibility}"/>
