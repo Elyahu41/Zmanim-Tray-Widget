@@ -160,7 +160,8 @@ public static class ZmanimService
             DateTimeOffset? t = null;
             try
             {
-                if (z.Method.Invoke(cal, null) is DateTimeOffset dto)
+                var value = z.Id == "GetCandleLighting" ? CandleLighting(cal, date, s) : z.Method.Invoke(cal, null);
+                if (value is DateTimeOffset dto)
                     t = TimeZoneInfo.ConvertTime(dto, tz);
             }
             catch { /* some zmanim cannot be calculated on some days or latitudes */ }
@@ -169,8 +170,23 @@ public static class ZmanimService
         return list;
     }
 
-    /// <summary>Zmanim of certain days only (Erev Pesach, the molad): no time means not today, not "N/A".</summary>
-    public static bool IsOccasional(ZmanDef z) => z.Id.Contains("Chametz", StringComparison.Ordinal) || z.Id == "GetZmanMolad";
+    /// <summary>
+    /// Candle lighting on Erev Shabbos and Erev Yom Tov only, and never before plag hamincha.
+    /// On Yom Tov before a second day, or Shabbos before Yom Tov, candles are lit after nightfall, so no time;
+    /// on Yom Tov that is a Friday, Shabbos candles are still lit before sunset.
+    /// </summary>
+    static DateTimeOffset? CandleLighting(ComprehensiveZmanimCalendar cal, DateOnly date, AppSettings s)
+    {
+        var jc = new JewishCalendar(date) { InIsrael = s.InIsrael };
+        if (!jc.HasCandleLighting() || (jc.IsAssurBemelacha() && date.DayOfWeek != DayOfWeek.Friday)) return null;
+        var candles = cal.GetSeaLevelSunset()?.AddMinutes(-s.CandleLightingOffset);
+        var plag = cal.GetPlagHaminchaGRA();
+        return candles < plag ? plag : candles;
+    }
+
+    /// <summary>Zmanim of certain days only (Erev Pesach, the molad, Erev Shabbos): no time means not today, not "N/A".</summary>
+    public static bool IsOccasional(ZmanDef z) =>
+        z.Id.Contains("Chametz", StringComparison.Ordinal) || z.Id is "GetZmanMolad" or "GetCandleLighting";
 
     /// <summary>The zmanim the user chose to show, sorted by time.</summary>
     public static List<ZmanResult> ComputeVisible(DateOnly date, LocationInfo loc, AppSettings s)
