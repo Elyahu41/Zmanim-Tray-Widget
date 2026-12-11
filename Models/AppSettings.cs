@@ -134,7 +134,7 @@ public sealed class AppSettings
     // Advanced
     public string Calculator { get; set; } = "NOAA";
     public bool UseElevation { get; set; }
-    public bool UseAstronomicalChatzos { get; set; } = true;
+    public bool UseAstronomicalChatzos { get; set; } // off: chatzos is half the day, astronomical only when that can't be calculated
     public double CandleLightingOffset { get; set; } = 18;
     public bool ShowKiddushLevana { get; set; } = true;
     public KiddushLevanaStart KiddushLevanaStart { get; set; } = KiddushLevanaStart.ThreeDays;
