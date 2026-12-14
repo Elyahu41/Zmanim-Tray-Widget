@@ -365,6 +365,22 @@
                         </Border>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
+                                <TextBlock Style="{StaticResource SectionTitle}" Text="Zemaneh Yosef"/>
+                                <CheckBox x:Name="AmudeiHoraah" Style="{StaticResource Switch}">
+                                    <StackPanel>
+                                        <TextBlock Text="Amudei Horaah calculations"/>
+                                        <TextBlock Style="{StaticResource Hint}" TextWrapping="Wrap" Text="Adjusts the 72 zmaniyot zmanim, misheyakir, plag Yalkut Yosef and tzais 13.5 and 20 zmaniyot for the distance from the equator, as the Amudei Horaah calendar does."/>
+                                    </StackPanel>
+                                </CheckBox>
+                                <TextBlock Text="Tzais Shabbos" Margin="0,12,0,4"/>
+                                <StackPanel Orientation="Horizontal">
+                                    <TextBox x:Name="ShabbosEndMinutes" Width="60" HorizontalContentAlignment="Center"/>
+                                    <TextBlock Text="minutes after sunset" Margin="8,0,0,0" VerticalAlignment="Center"/>
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource Card}">
+                            <StackPanel>
                                 <TextBlock Style="{StaticResource SectionTitle}" Text="Kiddush Levana"/>
                                 <CheckBox x:Name="ShowKiddushLevana" Style="{StaticResource Switch}">
                                     <StackPanel>

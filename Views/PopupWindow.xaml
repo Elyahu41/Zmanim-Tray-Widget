@@ -145,6 +145,9 @@
                                     <DataTrigger Binding="{Binding IsPast}" Value="True">
                                         <Setter TargetName="row" Property="Opacity" Value="0.45"/>
                                     </DataTrigger>
+                                    <DataTrigger Binding="{Binding IsDimmed}" Value="True">
+                                        <Setter TargetName="row" Property="Opacity" Value="0.45"/>
+                                    </DataTrigger>
                                     <DataTrigger Binding="{Binding IsNext}" Value="True">
                                         <Setter TargetName="row" Property="Background" Value="{DynamicResource AccentSoft}"/>
                                         <Setter TargetName="name" Property="FontWeight" Value="SemiBold"/>

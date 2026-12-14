@@ -196,6 +196,8 @@ public partial class SettingsWindow : Window
         UseElevation.IsChecked = _s.UseElevation;
         AstroChatzos.IsChecked = _s.UseAstronomicalChatzos;
         CandleOffset.Text = _s.CandleLightingOffset.ToString(CultureInfo.InvariantCulture);
+        AmudeiHoraah.IsChecked = _s.AmudeiHoraah;
+        ShabbosEndMinutes.Text = _s.ShabbosEndMinutes.ToString(CultureInfo.InvariantCulture);
         ShowKiddushLevana.IsChecked = _s.ShowKiddushLevana;
         KiddushLevanaStartBox.SelectedValue = _s.KiddushLevanaStart.ToString();
         if (KiddushLevanaStartBox.SelectedIndex < 0) KiddushLevanaStartBox.SelectedIndex = 0;
@@ -280,6 +282,10 @@ public partial class SettingsWindow : Window
             // Turning on a reminder for a hidden zman is fine, but usually you want to see it too.
             if (!row.Show) row.Show = true;
         }
+        if (sender is ZmanSettingRow { Def.Id: "ZYTzais13Point5Zmanis", Show: true } && e.PropertyName == nameof(ZmanSettingRow.Show))
+            MessageBox.Show(this,
+                Loc.T("Do NOT use Tzais 13.5 Zmanis for the end of Shabbos or Yom Tov. It is the earliest nightfall, for the end of the day during the week. For Motzei Shabbos and Yom Tov, use \"Tzais Shabbos\" or \"Tzais Shabbos Amudei Horaah\"."),
+                Loc.T("Not for the end of Shabbos"), MessageBoxButton.OK, MessageBoxImage.Warning);
         if (e.PropertyName is nameof(ZmanSettingRow.Remind) or nameof(ZmanSettingRow.Minutes))
             UpdateReminderSummary();
     }
@@ -290,11 +296,13 @@ public partial class SettingsWindow : Window
         if (OnlySelected.IsChecked == true && !r.Show && !r.Remind) return false;
         var q = ZmanSearch.Text.Trim();
         if (q.Length == 0) return true;
-        // Search ignores punctuation such as the quote in GR"A.
-        static string Norm(string s) => new string(s.Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
+        // Search ignores punctuation such as the quote in GR"A, and accents such as the dot in Ḥatzot.
+        static string Norm(string s) => new string(s.Normalize(System.Text.NormalizationForm.FormD)
+            .Where(char.IsLetterOrDigit).ToArray()).ToLowerInvariant();
         var nq = Norm(q);
-        return Norm(r.Def.EnglishName).Contains(nq) || Norm(r.Def.HebrewName).Contains(nq)
-               || r.Def.Id.Contains(q, StringComparison.OrdinalIgnoreCase);
+        var d = r.Def;
+        return new[] { d.EnglishName, d.HebrewName, d.SephardiEnglishName, d.SephardiHebrewName }.Any(n => Norm(n).Contains(nq))
+               || d.Id.Contains(q, StringComparison.OrdinalIgnoreCase);
     }
 
     void ZmanFilter_Changed(object sender, RoutedEventArgs e) => _view?.Refresh();
@@ -514,6 +522,9 @@ public partial class SettingsWindow : Window
         _s.NameStyle = NamesSephardi.IsChecked == true ? ZmanNameStyle.Sephardi : ZmanNameStyle.Ashkenazi;
         if (double.TryParse(CandleOffset.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var co) && co is >= 0 and <= 120)
             _s.CandleLightingOffset = co;
+        _s.AmudeiHoraah = AmudeiHoraah.IsChecked == true;
+        if (double.TryParse(ShabbosEndMinutes.Text, NumberStyles.Float, CultureInfo.InvariantCulture, out var se) && se is >= 0 and <= 180)
+            _s.ShabbosEndMinutes = se;
 
         App.Current.SaveSettings(_s);
         Close();

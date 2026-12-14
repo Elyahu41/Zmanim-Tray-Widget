@@ -29,6 +29,7 @@ Windows 10 (1809) or later, 64-bit. Two forms:
 - **Hebrew:** when Windows is in Hebrew (or when you choose it under Settings › General › Language), the whole app is in Hebrew and right to left, including every zman name.
 - **After sunset** the Hebrew date moves on to the next day, with a moon beside it.
 - **Settings:** light, dark or match-Windows theme; 12/24-hour time; seconds; In Israel; start with Windows. Advanced settings cover the calculator (NOAA, SPA, Meeus), elevation, astronomical chatzos and candle-lighting minutes.
+- **Zemaneh Yosef zmanim:** the zmanim of the Zemaneh Yosef (Rabbi Ovadiah Yosef Calendar) app: misheyakir 66 and 60 zmaniyot, plag hamincha Yalkut Yosef, tzet 13.5 and 20 zmaniyot, Rabbeinu Tam and tzet Shabbat by the Amudei Horaah calendar, and tzet Shabbat a set number of minutes after sunset (40 by default). Tzet Shabbat shows only on the day Shabbat or Yom Tov ends, and earlier tzet times are dimmed then. An Amudei Horaah switch (Settings › Advanced) calculates the 72 zmaniyot zmanim as that calendar does.
 
 ## Build from source
 

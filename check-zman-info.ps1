@@ -62,7 +62,7 @@ if ($Stamp) {
 
 $new = $current.Keys | Where-Object { $_ -notin $info } | Sort-Object
 $changed = $info | Where-Object { $current.ContainsKey($_) -and $sources[$_] -ne $current[$_] } | Sort-Object
-$removed = $info | Where-Object { -not $current.ContainsKey($_) } | Sort-Object
+$removed = $info | Where-Object { -not $current.ContainsKey($_) -and $_ -notlike "ZY*" } | Sort-Object
 
 Write-Host "Kosher.Zmanim $version`: $($current.Count) zmanim, $($info.Count) explanations."
 foreach ($g in @(@{ Name = 'New'; Ids = $new }, @{ Name = 'Changed'; Ids = $changed }, @{ Name = 'Removed'; Ids = $removed })) {

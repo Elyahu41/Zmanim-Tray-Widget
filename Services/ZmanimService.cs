@@ -7,7 +7,8 @@ using ZmanimTray.Models;
 
 namespace ZmanimTray.Services;
 
-public sealed record ZmanDef(string Id, string EnglishName, MethodInfo Method, string? Caution)
+/// <summary>A zman in the list. <see cref="Method"/> is null for the ones <see cref="ZemanehYosef"/> calculates.</summary>
+public sealed record ZmanDef(string Id, string EnglishName, MethodInfo? Method, string? Caution)
 {
     public string HebrewName { get; } = HebrewZmanNames.Translate(EnglishName);
     public string SephardiEnglishName { get; } = SephardiZmanNames.FromEnglish(EnglishName);
@@ -89,6 +90,7 @@ public static partial class ZmanCatalog
             .Select(g => g.First())
             .Select(m => new ZmanDef(m.Name, PrettyName(m.Name),
                 m, m.GetCustomAttribute<ObsoleteAttribute>()?.Message))
+            .Concat(ZemanehYosef.Zmanim)
             .ToList();
 
     // Splits "SofZmanShmaMGA72Minutes" into Sof|Zman|Shma|MGA|72|Minutes.
@@ -160,7 +162,8 @@ public static class ZmanimService
             DateTimeOffset? t = null;
             try
             {
-                var value = z.Id == "GetCandleLighting" ? CandleLighting(cal, date, s) : z.Method.Invoke(cal, null);
+                var zy = ZemanehYosef.Compute(z.Id, cal, date, s, out bool handled);
+                var value = handled ? zy : z.Id == "GetCandleLighting" ? CandleLighting(cal, date, s) : z.Method!.Invoke(cal, null);
                 if (value is DateTimeOffset dto)
                     t = TimeZoneInfo.ConvertTime(dto, tz);
             }
@@ -186,7 +189,7 @@ public static class ZmanimService
 
     /// <summary>Zmanim of certain days only (Erev Pesach, the molad, Erev Shabbos): no time means not today, not "N/A".</summary>
     public static bool IsOccasional(ZmanDef z) =>
-        z.Id.Contains("Chametz", StringComparison.Ordinal) || z.Id is "GetZmanMolad" or "GetCandleLighting";
+        z.Id.Contains("Chametz", StringComparison.Ordinal) || z.Id is "GetZmanMolad" or "GetCandleLighting" || ZemanehYosef.IsShabbosEnd(z.Id);
 
     /// <summary>The zmanim the user chose to show, sorted by time.</summary>
     public static List<ZmanResult> ComputeVisible(DateOnly date, LocationInfo loc, AppSettings s)

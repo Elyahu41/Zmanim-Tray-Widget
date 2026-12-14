@@ -22,7 +22,7 @@ public static partial class ZmanInfo
         return JsonSerializer.Deserialize<Dictionary<string, Dictionary<string, string>>>(s) ?? [];
     }
 
-    [GeneratedRegex(@"\{(Get\w+)\}")]
+    [GeneratedRegex(@"\{((?:Get|ZY)\w+)\}")]
     private static partial Regex ZmanRef();
 
     /// <summary>The explanation in the UI language, or null if there is none.</summary>

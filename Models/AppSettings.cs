@@ -136,6 +136,10 @@ public sealed class AppSettings
     public bool UseElevation { get; set; }
     public bool UseAstronomicalChatzos { get; set; } // off: chatzos is half the day, astronomical only when that can't be calculated
     public double CandleLightingOffset { get; set; } = 18;
+    /// <summary>Zemaneh Yosef zmanim by the Amudei Horaah calendar (adjusted for the distance from the equator).</summary>
+    public bool AmudeiHoraah { get; set; }
+    /// <summary>"Tzais Shabbos": minutes after sunset that Shabbos and Yom Tov end.</summary>
+    public double ShabbosEndMinutes { get; set; } = 40;
     public bool ShowKiddushLevana { get; set; } = true;
     public KiddushLevanaStart KiddushLevanaStart { get; set; } = KiddushLevanaStart.ThreeDays;
     public KiddushLevanaEnd KiddushLevanaEnd { get; set; } = KiddushLevanaEnd.HalfwayBetweenMoldos;

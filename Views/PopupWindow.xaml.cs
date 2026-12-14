@@ -12,6 +12,8 @@ public sealed class ZmanRow
     public required string Name { get; init; }
     public required string TimeText { get; init; }
     public bool IsPast { get; init; }
+    /// <summary>A tzais before Shabbos or Yom Tov ends: not the end of the day then.</summary>
+    public bool IsDimmed { get; init; }
     public bool IsNext { get; init; }
     public int? ReminderMinutes { get; init; }
     public Visibility ReminderVisibility => ReminderMinutes is null ? Visibility.Collapsed : Visibility.Visible;
@@ -230,12 +232,14 @@ public partial class PopupWindow : Window
         var now = DateTimeOffset.Now;
         var results = ZmanimService.ComputeVisible(date, loc, s);
         var next = app.NextZman();
+        var shabbosEnds = results.Where(r => ZemanehYosef.IsShabbosEnd(r.Def.Id)).Max(r => r.Time);
 
         var rows = results.Select(r => new ZmanRow
         {
             Name = r.Def.Name,
             TimeText = ZmanimService.FormatTime(r.Time, s),
             IsPast = _dayOffset == 0 && r.Time is { } t && t <= now,
+            IsDimmed = r.Time < shabbosEnds && r.Def.Id.Contains("Tzais", StringComparison.Ordinal) && !ZemanehYosef.IsShabbosEnd(r.Def.Id),
             IsNext = next is not null && r.Def.Id == next.Def.Id && r.Time == next.Time,
             ReminderMinutes = s.RemindersEnabled && s.Reminders.TryGetValue(r.Def.Id, out var m) ? m : null,
         }).ToList();

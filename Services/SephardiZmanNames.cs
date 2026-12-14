@@ -24,6 +24,8 @@ public static class SephardiZmanNames
         ("Shma", "Shema"),
         ("Tfila", "Tefila"),
         ("Tzais", "Tzet"),
+        ("Shabbos", "Shabbat"),
+        ("Rabbeinu Tam", "Rabbenu Tam"),
         ("Alos", "Alot"),
         ("Bain Hashmashos", "Ben Ha'Shemashot"),
         ("Sunrise", "Ha'Netz"),
