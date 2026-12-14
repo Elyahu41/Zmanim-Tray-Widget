@@ -71,6 +71,7 @@ public partial class App : Application
         Settings = SettingsStore.Load();
         Loc.Init(Settings.Language);
         ZmanDef.Sephardi = Settings.NameStyle == ZmanNameStyle.Sephardi;
+        ZmanDef.ShabbosEndMinutes = Settings.ShabbosEndMinutes;
         ApplyTheme();
         StartupManager.Apply(Settings.StartWithWindows);
         Location = CurrentConfiguredLocation();
@@ -191,6 +192,7 @@ public partial class App : Application
         {
             Loc.Init(Settings.Language);
             ZmanDef.Sephardi = Settings.NameStyle == ZmanNameStyle.Sephardi;
+            ZmanDef.ShabbosEndMinutes = Settings.ShabbosEndMinutes;
             // Windows translate their text when created, so start the popup afresh.
             _popup?.Close();
             _popup = null;
@@ -198,6 +200,7 @@ public partial class App : Application
             Status = "";
         }
         ZmanDef.Sephardi = Settings.NameStyle == ZmanNameStyle.Sephardi;
+        ZmanDef.ShabbosEndMinutes = Settings.ShabbosEndMinutes;
         ApplyTheme();
         StartupManager.Apply(Settings.StartWithWindows);
         Location = CurrentConfiguredLocation(); // show the new location at once
@@ -345,6 +348,7 @@ public partial class App : Application
         Location = loc;
         Loc.Init(s.Language);
         ZmanDef.Sephardi = s.NameStyle == ZmanNameStyle.Sephardi;
+        ZmanDef.ShabbosEndMinutes = s.ShabbosEndMinutes;
         SetStatus(Loc.F("Updated {0}", Loc.IsHebrew ? "9:41" : "9:41 AM"), false);
     }
 }

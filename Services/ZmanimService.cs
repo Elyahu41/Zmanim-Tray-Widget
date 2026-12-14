@@ -17,13 +17,16 @@ public sealed record ZmanDef(string Id, string EnglishName, MethodInfo? Method, 
     /// <summary>Set from the settings: show the Sephardi forms of the names.</summary>
     public static bool Sephardi { get; set; }
 
+    /// <summary>Set from the settings: shown after "Tzais Shabbos", whose time it sets.</summary>
+    public static double ShabbosEndMinutes { get; set; } = 40;
+
     public string Name => (Loc.IsHebrew, Sephardi) switch
     {
         (true, false) => HebrewName,
         (true, true) => SephardiHebrewName,
         (false, true) => SephardiEnglishName,
         _ => EnglishName,
-    };
+    } + (Id == "ZYTzaisShabbos" ? $" ({ShabbosEndMinutes.ToString(System.Globalization.CultureInfo.InvariantCulture)})" : "");
 }
 
 public sealed record ZmanResult(ZmanDef Def, DateTimeOffset? Time);
