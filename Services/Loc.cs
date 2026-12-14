@@ -225,6 +225,7 @@ public static class Loc
         ["Show seconds"] = "הצגת שניות",
         ["Calendar"] = "לוח שנה",
         ["In Israel"] = "בארץ ישראל",
+        ["Purim Meshulash"] = "פורים משולש",
         ["Use the Israel holiday and parsha schedule."] = "שימוש בלוח החגים והפרשות של ארץ ישראל.",
         ["Startup"] = "הפעלה",
         ["Start with Windows"] = "הפעלה עם Windows",

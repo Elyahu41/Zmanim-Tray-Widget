@@ -298,6 +298,9 @@ public static class ZmanimService
         var extras = new List<string>();
         void Add(string? x) { if (!string.IsNullOrWhiteSpace(x) && !extras.Contains(x)) extras.Add(x); }
         Add(f.FormatYomTov(jc));
+        // The Sunday after Shushan Purim on Shabbos, as the Zemaneh Yosef calendar shows it: Jerusalem's Purim seuda day.
+        var yesterday = new JewishCalendar(date.AddDays(-1)) { InIsrael = s.InIsrael };
+        if (yesterday.GetYomTovIndex() == JewishCalendar.ShushanPurim && date.DayOfWeek == DayOfWeek.Sunday) Add(Loc.T("Purim Meshulash"));
         Add(f.FormatRoshChodesh(jc));
         if (jc.GetDayOfOmer() > 0) Add(f.FormatOmer(jc));
 
