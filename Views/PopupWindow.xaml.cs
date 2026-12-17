@@ -312,14 +312,17 @@ public partial class PopupWindow : Window
                 ? Loc.F("The moon has already set by then ({0}). It rises again at {1}.", TimeInText(set, s), FormatDateTime(rise, s))
                 : Loc.F("The moon has already set by then ({0}).", TimeInText(set, s)))
             : "";
+        // Both start times, whichever one the settings use.
+        string DaysAfterMolad(int days) => FormatDateTime(TimeZoneInfo.ConvertTime(kl.Molad.AddDays(days), loc.GetTimeZone()), s);
         LevanaRow.ToolTip = CalendarNames.Levana("Kiddush Levana this month: from {0} until {1}.", FormatDateTime(kl.Start, s), endText) + moonNote
-                            + "\n" + Loc.T(s.KiddushLevanaStart == KiddushLevanaStart.SevenDays ? "7 days after the molad" : "3 days after the molad")
-                            + " · " + Loc.T(s.KiddushLevanaEnd switch
+                            + "\n" + Loc.T("3 days after the molad") + ": " + DaysAfterMolad(3)
+                            + "\n" + Loc.T("7 days after the molad") + ": " + DaysAfterMolad(7)
+                            + "\n" + Loc.T(s.KiddushLevanaEnd switch
                             {
                                 KiddushLevanaEnd.FifteenDays => "15 days after the molad",
                                 KiddushLevanaEnd.WholeNightOf15th => "The whole night of the 15th (Rabbi Ovadia Yosef)",
                                 _ => "Halfway to the next molad",
-                            });
+                            }) + ": " + endText;
         MoonLit.Data = MoonGeometry(kl.MoonAge(now), 6);
     }
 
